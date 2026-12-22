@@ -1,0 +1,117 @@
+<mxfile host="app.diagrams.net" modified="2026-12-22T15:25:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="soc-homelab-arch" name="SOC Architecture">
+    <mxGraphModel dx="1100" dy="650" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="510" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- pfSense -->
+        <mxCell id="pfsense" value="&lt;b&gt;pfSense CE 2.9.2&lt;/b&gt;&lt;br&gt;Firewall / Routing / NAT&lt;br&gt;LAN: 192.168.10.1 | SOC: 192.168.100.1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="330" y="35" width="260" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- WAN Zone -->
+        <mxCell id="zone-wan" value="WAN (VMnet8 - NAT)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#666666;dashed=1;verticalAlign=top;spacingTop=5;fontStyle=1;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="675" y="28" width="200" height="88" as="geometry" />
+        </mxCell>
+
+        <!-- Internet -->
+        <mxCell id="internet" value="&lt;b&gt;Internet&lt;/b&gt;&lt;br&gt;WAN DHCP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="705" y="56" width="140" height="46" as="geometry" />
+        </mxCell>
+
+        <!-- LAN Zone -->
+        <mxCell id="zone-lan" value="LAN (192.168.10.0/24 — Endpoint)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#666666;dashed=1;verticalAlign=top;spacingTop=6;fontStyle=1;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="45" y="175" width="260" height="300" as="geometry" />
+        </mxCell>
+
+        <!-- Win11-Endpoint -->
+        <mxCell id="win11" value="&lt;b&gt;Win11-Endpoint (192.168.10.20)&lt;/b&gt;&lt;br&gt;Windows 11 LTSC | Sysmon + Agent&lt;br&gt;&lt;i&gt;(Atomic Red Team)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="65" y="212" width="220" height="82" as="geometry" />
+        </mxCell>
+
+        <!-- AD-Server -->
+        <mxCell id="ad-server" value="&lt;b&gt;AD-Server (192.168.10.10)&lt;/b&gt;&lt;br&gt;Windows Server 2022 | AD DS (soc.local)&lt;br&gt;DNS + GPO + Sysmon + Agent" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="65" y="366" width="220" height="84" as="geometry" />
+        </mxCell>
+
+        <!-- SOC Zone -->
+        <mxCell id="zone-soc" value="SOC (192.168.100.0/24 — VMnet1)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#666666;dashed=1;verticalAlign=top;spacingTop=6;fontStyle=1;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="615" y="175" width="260" height="300" as="geometry" />
+        </mxCell>
+
+        <!-- Host PC -->
+        <mxCell id="host-pc" value="&lt;b&gt;Host PC (192.168.100.2)&lt;/b&gt;&lt;br&gt;SOC Analyst Console&lt;br&gt;&lt;i&gt;(Host-Only / No Default GW)&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="635" y="212" width="220" height="82" as="geometry" />
+        </mxCell>
+
+        <!-- Wazuh-SIEM -->
+        <mxCell id="wazuh-siem" value="&lt;b&gt;Wazuh-SIEM (192.168.100.10)&lt;/b&gt;&lt;br&gt;Ubuntu Server 24.04.5 LTS&lt;br&gt;Wazuh 4.14.x (Manager / Indexer / Dashboard)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="635" y="366" width="220" height="84" as="geometry" />
+        </mxCell>
+
+        <!-- Network Gateway & WAN Connections -->
+        <mxCell id="e-lan-pf" value="GW 192.168.10.1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;startArrow=classic;endArrow=classic;fontSize=10;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="zone-lan" target="pfsense">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="175" y="72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e-pf-wan" value="NAT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;startArrow=classic;endArrow=classic;fontSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="pfsense" target="zone-wan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-soc-pf" value="GW 192.168.100.1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;startArrow=classic;endArrow=classic;fontSize=10;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.827;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="zone-soc" target="pfsense">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="745" y="142" />
+              <mxPoint x="545" y="142" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Internal L2 Connections -->
+        <mxCell id="e-lan-l2" value="AD / DNS (L2)" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#666666;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="win11" target="ad-server">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e-soc-l2" value="HTTPS 443 (L2)" style="endArrow=classic;html=1;strokeColor=#333333;strokeWidth=1.3;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="host-pc" target="wazuh-siem">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Management & Log Flows -->
+        <mxCell id="f-webgui" value="WebGUI 443/TCP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;dashed=1;endArrow=classic;fontSize=10;exitX=0;exitY=0.4;exitDx=0;exitDy=0;entryX=0.596;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="host-pc" target="pfsense">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="485" y="245" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="f-syslog" value="Syslog 514/UDP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.4;endArrow=classic;fontSize=10;exitX=0.327;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.167;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="pfsense" target="wazuh-siem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="415" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="f-agent-win11" value="Agent 1514, 1515/TCP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.4;endArrow=classic;fontSize=10;exitX=1;exitY=0.56;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.464;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="win11" target="wazuh-siem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="355" y="258" />
+              <mxPoint x="355" y="405" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="f-agent-ad" value="Agent 1514, 1515/TCP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.4;endArrow=classic;fontSize=10;exitX=1;exitY=0.762;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.762;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="ad-server" target="wazuh-siem">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
