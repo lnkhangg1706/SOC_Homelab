@@ -218,14 +218,13 @@ sudo ss -ulpn | grep ':514 '
 ### Bước 6: Cài đặt Wazuh Agent Nội bộ trên Wazuh-SIEM & Cấu hình Đọc /var/log/pfsense.log qua Dashboard
 
 1. Trên Wazuh Dashboard, vào Menu (☰) → Agents management → Summary → nhấn Deploy new agent: chọn Linux (DEB amd64), nhập Server address 192.168.100.10, nhấn Generate new token, đặt Agent name là Wazuh-SIEM và sao chép lệnh cài đặt (hoặc chuỗi WAZUH_ENROLLMENT_TOKEN).
-2. Trên cửa sổ dòng lệnh của Wazuh-SIEM, cài đặt gói wazuh-agent (có thể chạy trực tiếp lệnh sinh trên Dashboard hoặc khối lệnh kho gói 5.x bên dưới, thay xxxx... bằng token thực tế), bật dịch vụ và khóa cứng phiên bản gói bằng apt-mark hold:
+2. Trên cửa sổ dòng lệnh của Wazuh-SIEM, chạy lệnh cài đặt gói wazuh-agent 5.0.0 theo đúng mẫu sinh từ Dashboard (thay xxxx... bằng token thực tế), bật dịch vụ và khóa cứng phiên bản gói bằng apt-mark hold:
 
 ```bash
-curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | sudo gpg --dearmor -o /usr/share/keyrings/wazuh.gpg --yes
-echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/production/5.x/apt/ stable main" | sudo tee /etc/apt/sources.list.d/wazuh.list > /dev/null
-sudo apt-get update
-sudo WAZUH_ENROLLMENT_TOKEN='xxxx...' WAZUH_AGENT_NAME='Wazuh-SIEM' apt-get install -y wazuh-agent
-sudo systemctl enable --now wazuh-agent
+sudo wget -qO /usr/share/keyrings/wazuh.asc https://packages.wazuh.com/key/GPG-KEY-WAZUH && sudo chmod 644 /usr/share/keyrings/wazuh.asc && wget https://packages.wazuh.com/production/5.x/apt/pool/main/w/wazuh-agent/wazuh-agent_5.0.0_amd64.deb && d=$(mktemp -d) && chmod 755 $d && echo "deb [signed-by=/usr/share/keyrings/wazuh.asc] https://packages.wazuh.com/production/5.x/apt stable main" > $d/wazuh.list && echo "Dir::Etc::SourceList \"$d/wazuh.list\"; Dir::Etc::SourceParts \"$d/lists\"; Dir::State::Lists \"$d/lists\"; Dir::Cache \"$d\";" > $d/apt.conf && sudo mkdir -m 755 $d/lists $d/lists/partial && sudo apt-get update -qq -c $d/apt.conf && echo "$(sudo apt-cache -c $d/apt.conf show wazuh-agent | awk -v f=/wazuh-agent_5.0.0_amd64.deb '/^Filename:/{x=substr($2,length($2)-length(f)+1)==f} /^$/{x=0} x&&/^SHA256:/{print $2}')  wazuh-agent_5.0.0_amd64.deb" | sha256sum -c --quiet && sudo rm -rf $d && sudo WAZUH_ENROLLMENT_TOKEN='xxxx...' WAZUH_AGENT_NAME='Wazuh-SIEM' dpkg -i ./wazuh-agent_5.0.0_amd64.deb
+sudo systemctl daemon-reload
+sudo systemctl enable wazuh-agent
+sudo systemctl start wazuh-agent
 sudo apt-mark hold wazuh-agent
 ```
 
