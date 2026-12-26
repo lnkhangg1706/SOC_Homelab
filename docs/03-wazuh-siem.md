@@ -171,9 +171,10 @@ Do Wazuh Manager 5.0.0 đã gỡ bỏ hoàn toàn cơ chế lắng nghe Remote S
 
 ### Bước 5: Cấu hình rsyslog Chỉ Nhận UDP 514 từ pfSense (192.168.100.1)
 
-1. Trên máy chủ Wazuh-SIEM (192.168.100.10), tạo sẵn tệp nhật ký /var/log/pfsense.log cấp quyền cho dịch vụ rsyslog (syslog:adm) và thiết lập xoay vòng tệp bằng logrotate để tránh đầy ổ cứng:
+1. Trên máy chủ Wazuh-SIEM (192.168.100.10), đồng bộ múi giờ về Asia/Ho_Chi_Minh (UTC+7) để khớp thời gian với pfSense và các máy Windows, tạo sẵn tệp nhật ký /var/log/pfsense.log cấp quyền cho dịch vụ rsyslog (syslog:adm) và thiết lập xoay vòng tệp bằng logrotate để tránh đầy ổ cứng:
 
 ```bash
+sudo timedatectl set-timezone Asia/Ho_Chi_Minh
 sudo touch /var/log/pfsense.log
 sudo chown syslog:adm /var/log/pfsense.log
 sudo chmod 640 /var/log/pfsense.log
