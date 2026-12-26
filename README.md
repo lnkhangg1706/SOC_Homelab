@@ -1,6 +1,6 @@
 # SOC Home Lab — Môi trường Thực hành SOC L1 (pfSense, Active Directory, Wazuh 4.14.x & Atomic Red Team)
 
-> Trạng thái dự án hiện tại: Đã hoàn tất Phần 1 (hạ tầng mạng 3 vùng trên VMware, cài đặt Base OS 4 VM và phân tách mạng trên pfSense CE 2.9.2). Các hạng mục từ Phần 2 đến Phần 4 hiện ở trạng thái [CHƯA KIỂM CHỨNG].
+> Trạng thái dự án hiện tại: Đã hoàn tất Phần 1 (mạng 3 vùng VMware, Base OS 4 VM, pfSense CE 2.9.2) và Phần 2 (Active Directory soc.local, GPO SOC-Audit, Win11-Endpoint Join Domain, Sysmon64 trên cả 2 máy Windows). Các hạng mục Phần 3 (Wazuh 4.14.x SIEM) và Phần 4 (6 kịch bản Atomic Red Team) hiện ở trạng thái [CHƯA KIỂM CHỨNG].
 
 ## 1. Giới thiệu mô hình
 
@@ -41,7 +41,7 @@ SOC Home Lab là dự án xây dựng môi trường Security Operations Center 
 | Win11-Endpoint | Windows 11 IoT Enterprise LTSC Eval (26100.1742) | 192.168.10.20/24 | 2 | 4 GB | 50 GB | Domain Workstation, Sysmon, Wazuh Agent, Atomic Red Team Executor |
 | Wazuh-SIEM | Ubuntu Server 24.04.5 LTS | 192.168.100.10/24 | 4 | 8 GB | 60 GB | Wazuh 4.14.x All-in-One (Manager, Indexer, Dashboard) |
 
-Lưu ý tài nguyên: Tổng RAM cấp phát cho 4 VM là 17 GB trên nền 32 GB RAM vật lý của Host PC, chừa ~15 GB an toàn cho hệ điều hành Windows Host và VMware Workstation. Mọi mốc Snapshot trên VMware đều bắt buộc thực hiện ở trạng thái tắt sạch (Powered Off) để không sinh tệp bộ nhớ .vmem.
+Lưu ý tài nguyên: Tổng RAM cấp phát cho 4 VM là 17 GB trên nền 32 GB RAM vật lý của Host PC, chừa ~15 GB an toàn cho hệ điều hành Windows Host và VMware Workstation. Để tiết kiệm tối đa dung lượng ổ cứng, lab chỉ duy trì snapshot mốc nền sạch P1-ok (chụp ở trạng thái Powered Off không sinh tệp .vmem).
 
 ### 3.2. Phân vùng 3 mạng trên VMware & pfSense
 
@@ -61,7 +61,7 @@ Lưu ý tài nguyên: Tổng RAM cấp phát cho 4 VM là 17 GB trên nền 32 G
 Các tài liệu hướng dẫn triển khai chi tiết được xây dựng và xác minh tuần tự theo từng giai đoạn:
 
 1. Phần 1 — Hạ tầng mạng VMware, Base OS 4 VM & pfSense CE 2.9.2: [docs/01-pfsense-network.md](docs/01-pfsense-network.md) — Đã triển khai & kiểm chứng
-2. Phần 2 — Active Directory (soc.local), GPO Audit, Endpoint, Sysmon & SACL DCSync: docs/02-ad-windows-endpoint.md — [CHƯA KIỂM CHỨNG]
+2. Phần 2 — Active Directory (soc.local), GPO Audit, Endpoint, Sysmon & SACL DCSync: [docs/02-ad-windows-endpoint.md](docs/02-ad-windows-endpoint.md) — Đã triển khai (cần xác nhận đồng bộ lại Audit CSE & SACL trước Phần 4)
 3. Phần 3 — Wazuh 4.14.x SIEM, OpenSearch ISM, Agents, Syslog & 6 Custom Rules: docs/03-wazuh-siem.md — [CHƯA KIỂM CHỨNG]
 
 ## 5. Kiểm thử & Test Cases
@@ -84,11 +84,11 @@ Toàn bộ kịch bản kiểm thử sử dụng Atomic Red Team chính thức v
 |---|---|---|---|---|
 | Host Hypervisor | VMware Workstation (Host 32 GB RAM) | VMware Workstation | 26.0.1 build-25688693 (Host RAM: 31.84 GB) | Đã kiểm tra trên Host |
 | Firewall VM | pfSense | pfSense CE 2.9.2 (AMD64) | pfSense CE 2.9.2-RELEASE (amd64, FreeBSD 16.0-CURRENT) | Đã kiểm chứng (Phần 1) |
-| Domain Controller VM | AD-Server | Windows Server 2022 Standard Evaluation (Desktop Experience) | Windows Server 2022 Standard Eval (Base OS) | Đã cài Base OS (Phần 1) |
-| Endpoint VM | Win11-Endpoint | Windows 11 IoT Enterprise LTSC Evaluation (26100) | Windows 11 IoT Enterprise LTSC Eval (Build 26100.ge_release.240331-1435) | Đã cài Base OS (Phần 1) |
+| Domain Controller VM | AD-Server | Windows Server 2022 Standard Evaluation (Desktop Experience) | Windows Server 2022 Standard Eval (DC soc.local) | Đã kiểm chứng (Phần 2) |
+| Endpoint VM | Win11-Endpoint | Windows 11 IoT Enterprise LTSC Evaluation (26100) | Windows 11 IoT Enterprise LTSC Eval (Build 26100.ge_release.240331-1435, Domain Joined) | Đã kiểm chứng (Phần 2) |
 | SIEM OS VM | Wazuh-SIEM | Ubuntu Server 24.04.5 LTS (Noble Numbat) | Ubuntu Server 24.04.5 LTS (Kernel 6.8.0-163-generic) | Đã cài Base OS (Phần 1) |
 | SIEM Platform | Wazuh Manager / Indexer / Dashboard / Agent | Nhánh Wazuh 4.14.x (/4.14/) | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
-| Endpoint Telemetry | Sysinternals Sysmon64 + SwiftOnSecurity/sysmon-config | Sysmon64 | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
+| Endpoint Telemetry | Sysinternals Sysmon64 + SwiftOnSecurity/sysmon-config | Sysmon64 | Sysmon64 + SwiftOnSecurity schema 4.50 (commit 1836897f, merged Event ID 10 lsass.exe) | Đã kiểm chứng (Phần 2) |
 | Adversary Emulation | Invoke-AtomicRedTeam + atomics | Repository chính thức Red Canary | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
 
 ## 7. Bảng MITRE Coverage

@@ -7,6 +7,11 @@ Mọi thay đổi đáng chú ý của dự án SOC Home Lab đều được ghi
 ## [Unreleased]
 
 ### Added
+- Phần 2 — Active Directory, GPO Audit, Windows 11 Endpoint, Sysmon & SACL DCSync:
+  - Nâng cấp AD-Server (192.168.10.10) lên Domain Controller cho miền soc.local, cấu hình DNS Forwarder (8.8.8.8), đồng bộ NTP (pool.ntp.org), tạo tài khoản user01 và svc_sql (gắn SPN MSSQLSvc/ad-server.soc.local:1433).
+  - Thiết lập và xuất bản sao lưu GPO SOC-Audit tại configs/ad-endpoint/gpo-soc-audit/ (bật Force Audit Subcategory, 12 mục Advanced Audit Policy, Process Creation CommandLine, PowerShell Module & Script Block Logging 4103/4104) và cấu hình Auditing Entry cho DCSync trên soc.local.
+  - Cấu hình Win11-Endpoint (192.168.10.20) gia nhập miền soc.local, xác thực đăng nhập SOC\user01.
+  - Triển khai Sysmon64 trên cả AD-Server và Win11-Endpoint với bộ cấu hình configs/sysmon/sysmonconfig-export.xml (SwiftOnSecurity commit 1836897f hợp nhất Event ID 10 theo dõi lsass.exe) và hoàn thiện tài liệu docs/02-ad-windows-endpoint.md kèm 33 ảnh chụp thực tế.
 - Phần 1 — Hạ tầng mạng VMware, Base OS 4 VM & pfSense CE 2.9.2:
   - Dựng Base OS sạch cho 4 máy ảo trên VMware Workstation: pfSense CE 2.9.2-RELEASE, AD-Server (Windows Server 2022 Standard Eval), Win11-Endpoint (Windows 11 IoT Enterprise LTSC Eval Build 26100) và Wazuh-SIEM (Ubuntu Server 24.04.5 LTS).
   - Thiết lập phân vùng 3 mạng (WAN VMnet8 NAT, LAN Segment Endpoint 192.168.10.0/24, SOC VMnet1 Host-Only 192.168.100.0/24), tạo Alias RFC1918, tắt Anti-Lockout Rule và áp dụng bộ Firewall Rules cô lập LAN/SOC.

@@ -233,7 +233,7 @@ curl -k --connect-timeout 3 https://192.168.100.1
 
 ![Nhật ký Firewall ghi nhận các dòng Block từ vùng LAN và SOC](../assets/images/01-pfsense/01-pfsense-firewall-block-logs.png)
 
-### Bước 11: Xuất Backup cấu hình & Chụp Snapshot P1-ok
+### Bước 11: Xuất Backup cấu hình & Chụp Snapshot 
 
-1. Trên WebGUI pfSense, vào Diagnostics → Backup & Restore: bỏ tích Backup SSH keys, nhấn Download configuration as XML, làm sạch các trường khóa/mật khẩu nhạy cảm và lưu bản cấu hình chuẩn tại configs/pfsense/config-sanitized.xml.
-2. Tắt sạch (Powered Off) đồng bộ cả 4 máy ảo (pfSense, AD-Server, Win11-Endpoint, Wazuh-SIEM), sau đó vào VM → Snapshot → Take Snapshot... và chụp mốc P1-ok trên cả 4 máy.
+1. Trên WebGUI pfSense, vào Diagnostics → Backup & Restore: bỏ tích Backup SSH keys, nhấn Download configuration as XML.
+2. Tắt sạch (Powered Off) đồng bộ cả 4 máy ảo (pfSense, AD-Server, Win11-Endpoint, Wazuh-SIEM), sau đó vào VM → Snapshot → Take Snapshot... và chụp trên cả 4 máy.
