@@ -110,7 +110,7 @@
   <rect x="635" y="366" width="220" height="84" class="box" />
   <text x="745" y="391" text-anchor="middle" class="box-title">Wazuh-SIEM (192.168.100.10)</text>
   <text x="745" y="410" text-anchor="middle" class="box-sub">Ubuntu Server 24.04.5 LTS</text>
-  <text x="745" y="428" text-anchor="middle" class="box-sub">Wazuh 4.14.x (Manager / Indexer / Dashboard)</text>
+  <text x="745" y="428" text-anchor="middle" class="box-sub">Wazuh 5.0.0 (Manager / Indexer / Dashboard)</text>
 
   <!-- Network Gateway & WAN Connections -->
   <polyline points="175,173 175,72 328,72" class="edge" marker-start="url(#arrow)" marker-end="url(#arrow)" />
@@ -144,10 +144,10 @@
   <text x="522" y="383" text-anchor="middle" class="label-text">Syslog 514/UDP</text>
 
   <polyline points="285,258 355,258 355,405 633,405" class="edge" marker-end="url(#arrow)" />
-  <rect x="450" y="396" width="120" height="16" class="label-bg" />
-  <text x="510" y="408" text-anchor="middle" class="label-text">Agent 1514, 1515/TCP</text>
+  <rect x="466" y="396" width="88" height="16" class="label-bg" />
+  <text x="510" y="408" text-anchor="middle" class="label-text">Agent 1517/TCP</text>
 
   <line x1="285" y1="430" x2="633" y2="430" class="edge" marker-end="url(#arrow)" />
-  <rect x="450" y="421" width="120" height="16" class="label-bg" />
-  <text x="510" y="433" text-anchor="middle" class="label-text">Agent 1514, 1515/TCP</text>
+  <rect x="466" y="421" width="88" height="16" class="label-bg" />
+  <text x="510" y="433" text-anchor="middle" class="label-text">Agent 1517/TCP</text>
 </svg>

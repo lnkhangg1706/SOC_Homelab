@@ -1,6 +1,6 @@
-# SOC Home Lab — Môi trường Thực hành SOC L1 (pfSense, Active Directory, Wazuh 4.14.x & Atomic Red Team)
+# SOC Home Lab — Môi trường Thực hành SOC L1 (pfSense, Active Directory, Wazuh 5.0.0 & Atomic Red Team)
 
-> Trạng thái dự án hiện tại: Đã hoàn tất Phần 1 (mạng 3 vùng VMware, Base OS 4 VM, pfSense CE 2.9.2) và Phần 2 (Active Directory soc.local, GPO SOC-Audit, Win11-Endpoint Join Domain, Sysmon64 trên cả 2 máy Windows). Các hạng mục Phần 3 (Wazuh 4.14.x SIEM) và Phần 4 (6 kịch bản Atomic Red Team) hiện ở trạng thái [CHƯA KIỂM CHỨNG].
+> Trạng thái dự án hiện tại: Đã hoàn tất Phần 1 (mạng 3 vùng VMware, Base OS 4 VM, pfSense CE 2.9.2) và Phần 2 (Active Directory soc.local, GPO SOC-Audit, Win11-Endpoint Join Domain, Sysmon64 trên cả 2 máy Windows). Các hạng mục Phần 3 (Wazuh 5.0.0 SIEM) và Phần 4 (6 kịch bản Atomic Red Team) hiện ở trạng thái [CHƯA KIỂM CHỨNG].
 
 ## 1. Giới thiệu mô hình
 
@@ -10,13 +10,13 @@ SOC Home Lab là dự án xây dựng môi trường Security Operations Center 
 1. pfSense: Tường lửa biên & định tuyến phân vùng mạng (WAN / LAN / SOC), xuất nhật ký firewall qua Remote Syslog.
 2. AD-Server: Windows Server 2022 đóng vai trò Domain Controller cho miền soc.local, DNS Server, quản lý Group Policy kiểm toán (SOC-Audit) và cấu hình SACL phát hiện DCSync.
 3. Win11-Endpoint: Máy trạm Windows 11 gia nhập miền soc.local, đóng vai trò đối tượng giám sát đầu cuối và máy thực thi các bài kiểm thử Atomic Red Team.
-4. Wazuh-SIEM: Máy chủ Ubuntu Server triển khai Wazuh 4.14.x All-in-One (Wazuh Manager, Wazuh Indexer, Wazuh Dashboard).
+4. Wazuh-SIEM: Máy chủ Ubuntu Server triển khai Wazuh 5.0.0 All-in-One (Wazuh Manager, Wazuh Indexer, Wazuh Dashboard).
 
 ### Công nghệ cốt lõi
 - Ảo hóa & Phân tách mạng: VMware Workstation (VMnet8 NAT, VMnet1 Host-Only, LAN Segment Endpoint).
 - Firewall & Segmentation: pfSense CE 2.9.2.
 - Identity & Endpoint Telemetry: Active Directory Domain Services (soc.local), Windows Advanced Audit Policy (SOC-Audit), PowerShell Script Block/Module Logging, Sysinternals Sysmon64 (SwiftOnSecurity/sysmon-config), Directory Service Replication SACL.
-- SIEM / XDR: Wazuh 4.14.x (Log Collection, FIM, Registry Monitoring, Vulnerability Detection, CIS SCA, OpenSearch 2.x ISM Retention 21 ngày, Custom XML Decoders & Rules).
+- SIEM / XDR: Wazuh 5.0.0 (Log Collection, rsyslog + Local Agent, FIM, Registry Monitoring, Vulnerability Detection, CIS SCA, OpenSearch ISM Retention 21 ngày cho Data Streams wazuh-events-v5-*, Security Analytics Detectors & 6 Sigma Rules).
 - Adversary Emulation: Invoke-AtomicRedTeam chính thức (không triển khai SOAR, không dùng máy Kali rời, không dùng script tấn công tự viết).
 
 ## 2. Kiến trúc & Sơ đồ hoạt động
@@ -24,10 +24,10 @@ SOC Home Lab là dự án xây dựng môi trường Security Operations Center 
 ![Sơ đồ kiến trúc SOC Home Lab](assets/soc-architecture.svg)
 
 ### Luồng hoạt động chính
-1. Win11-Endpoint (192.168.10.20) thu thập Windows Event Log (Security), Sysmon (Microsoft-Windows-Sysmon/Operational), PowerShell (Microsoft-Windows-PowerShell/Operational), Windows Defender, File Integrity Monitoring (FIM) và Registry Monitoring, gửi qua tường lửa pfSense tới Wazuh-SIEM (192.168.100.10) bằng giao thức TCP 1514 (sau khi đăng ký Agent qua TCP 1515).
-2. AD-Server (192.168.10.10) thu thập nhật ký Security (bao gồm Kerberos 4769, Directory Service Access 4662), Directory Service, Sysmon, PowerShell, FIM và Registry, gửi tới Wazuh-SIEM (192.168.100.10) qua TCP 1514.
-3. pfSense (192.168.100.1) đẩy nhật ký Firewall Events (filterlog) trực tiếp từ interface SOC tới Wazuh-SIEM (192.168.100.10) qua giao thức Syslog UDP 514.
-4. Wazuh Manager giải mã sự kiện (Decoders), đối chiếu với hệ thống luật mặc định và 6 Custom Detection Rules (100101–100106), sau đó lập chỉ mục cảnh báo vào Wazuh Indexer (kèm chính sách ISM tự động xóa index wazuh-alerts-* sau 21 ngày).
+1. Win11-Endpoint (192.168.10.20) thu thập Windows Event Log (Security), Sysmon (Microsoft-Windows-Sysmon/Operational), PowerShell (Microsoft-Windows-PowerShell/Operational), Windows Defender, File Integrity Monitoring (FIM) và Registry Monitoring, gửi qua tường lửa pfSense tới Wazuh-SIEM (192.168.100.10) qua cổng hợp nhất HTTPS/TCP 1517 (dùng cho cả đăng ký Enrollment Token và gửi sự kiện).
+2. AD-Server (192.168.10.10) thu thập nhật ký Security (bao gồm Kerberos 4769, Directory Service Access 4662), Directory Service, Sysmon, PowerShell, Windows Defender, FIM và Registry, gửi tới Wazuh-SIEM (192.168.100.10) qua TCP 1517.
+3. pfSense (192.168.100.1) đẩy nhật ký Firewall Events (filterlog) từ interface SOC sang dịch vụ rsyslog trên Wazuh-SIEM (192.168.100.10) qua giao thức Syslog UDP 514, sau đó Wazuh Agent nội bộ trên máy chủ đọc tệp log chuyển vào Wazuh Manager.
+4. Wazuh Manager chuẩn hóa sự kiện theo Wazuh Common Schema (WCS) và ghi trực tiếp vào các Data Stream wazuh-events-v5-* trên Wazuh Indexer (kèm chính sách ISM tự động xoay vòng và xóa dữ liệu sau 21 ngày); hệ thống Security Analytics Detectors đối chiếu với 6 Sigma Rules để sinh cảnh báo vào wazuh-findings-v5-*.
 5. SOC Analyst sử dụng trình duyệt từ Host PC (192.168.100.2) truy cập Wazuh Dashboard qua https://192.168.100.10 (TCP 443) và quản trị WebGUI pfSense qua https://192.168.100.1 (TCP 443).
 
 ## 3. Quy hoạch hạ tầng & Mạng
@@ -39,7 +39,7 @@ SOC Home Lab là dự án xây dựng môi trường Security Operations Center 
 | pfSense | FreeBSD 64-bit (pfSense CE 2.9.2) | LAN: 192.168.10.1/24<br>SOC: 192.168.100.1/24 | 1 | 1 GB | 20 GB | Firewall, Routing L3, NAT, Remote Syslog |
 | AD-Server | Windows Server 2022 Standard Eval (Desktop Experience) | 192.168.10.10/24 | 2 | 4 GB | 50 GB | Domain Controller (soc.local), DNS, GPO SOC-Audit, Sysmon, Wazuh Agent |
 | Win11-Endpoint | Windows 11 IoT Enterprise LTSC Eval (26100.1742) | 192.168.10.20/24 | 2 | 4 GB | 50 GB | Domain Workstation, Sysmon, Wazuh Agent, Atomic Red Team Executor |
-| Wazuh-SIEM | Ubuntu Server 24.04.5 LTS | 192.168.100.10/24 | 4 | 8 GB | 60 GB | Wazuh 4.14.x All-in-One (Manager, Indexer, Dashboard) |
+| Wazuh-SIEM | Ubuntu Server 24.04.5 LTS | 192.168.100.10/24 | 4 | 8 GB | 60 GB | Wazuh 5.0.0 All-in-One (Manager, Indexer, Dashboard) |
 
 Lưu ý tài nguyên: Tổng RAM cấp phát cho 4 VM là 17 GB trên nền 32 GB RAM vật lý của Host PC, chừa ~15 GB an toàn cho hệ điều hành Windows Host và VMware Workstation. Để tiết kiệm tối đa dung lượng ổ cứng, lab chỉ duy trì snapshot mốc nền sạch P1-ok (chụp ở trạng thái Powered Off không sinh tệp .vmem).
 
@@ -53,7 +53,7 @@ Lưu ý tài nguyên: Tổng RAM cấp phát cho 4 VM là 17 GB trên nền 32 G
 
 ### 3.3. Giới hạn kiến trúc Layer 2 / Layer 3 cần lưu ý
 - Lưu lượng nội bộ cùng Subnet đi trực tiếp ở Layer 2: Giữa Host PC (192.168.100.2) và Wazuh-SIEM (192.168.100.10) trên VMnet1, cũng như giữa AD-Server (192.168.10.10) và Win11-Endpoint (192.168.10.20) trên LAN Segment Endpoint, gói tin trao đổi trực tiếp ở Layer 2 và không đi qua pfSense.
-- Lưu lượng liên vùng (Cross-Zone / Internet) đi ở Layer 3 qua pfSense: pfSense chỉ kiểm soát và ghi log lưu lượng định tuyến qua các interface của nó (ví dụ LAN → SOC trên TCP 1514/1515, hoặc chặn truy cập chéo sang dải RFC1918).
+- Lưu lượng liên vùng (Cross-Zone / Internet) đi ở Layer 3 qua pfSense: pfSense chỉ kiểm soát và ghi log lưu lượng định tuyến qua các interface của nó (ví dụ LAN → SOC trên TCP 1517, hoặc chặn truy cập chéo sang dải RFC1918).
 - Quy tắc kiểm thử Multi-homed: Do Host PC sở hữu card mạng vật lý ra Internet thật (giữ Default Gateway chính) và card VMnet1 không đặt Default Gateway, mọi bài kiểm tra Negative Check xác minh luật chặn Layer 3 từ vùng SOC bắt buộc thực hiện từ máy ảo Wazuh-SIEM (192.168.100.10), không thực hiện từ Host PC.
 
 ## 4. Hướng dẫn triển khai
@@ -62,7 +62,7 @@ Các tài liệu hướng dẫn triển khai chi tiết được xây dựng và
 
 1. Phần 1 — Hạ tầng mạng VMware, Base OS 4 VM & pfSense CE 2.9.2: [docs/01-pfsense-network.md](docs/01-pfsense-network.md) — Đã triển khai & kiểm chứng
 2. Phần 2 — Active Directory (soc.local), GPO Audit, Endpoint, Sysmon & SACL DCSync: [docs/02-ad-windows-endpoint.md](docs/02-ad-windows-endpoint.md) — Đã triển khai & kiểm chứng
-3. Phần 3 — Wazuh 4.14.x SIEM, OpenSearch ISM, Agents, Syslog & 6 Custom Rules: docs/03-wazuh-siem.md — [CHƯA KIỂM CHỨNG]
+3. Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules: docs/03-wazuh-siem.md — [CHƯA KIỂM CHỨNG]
 
 ## 5. Kiểm thử & Test Cases
 
@@ -87,28 +87,28 @@ Toàn bộ kịch bản kiểm thử sử dụng Atomic Red Team chính thức v
 | Domain Controller VM | AD-Server | Windows Server 2022 Standard Evaluation (Desktop Experience) | Windows Server 2022 Standard Eval (DC soc.local) | Đã kiểm chứng (Phần 2) |
 | Endpoint VM | Win11-Endpoint | Windows 11 IoT Enterprise LTSC Evaluation (26100) | Windows 11 IoT Enterprise LTSC Eval (Build 26100.ge_release.240331-1435, Domain Joined) | Đã kiểm chứng (Phần 2) |
 | SIEM OS VM | Wazuh-SIEM | Ubuntu Server 24.04.5 LTS (Noble Numbat) | Ubuntu Server 24.04.5 LTS (Kernel 6.8.0-163-generic) | Đã cài Base OS (Phần 1) |
-| SIEM Platform | Wazuh Manager / Indexer / Dashboard / Agent | Nhánh Wazuh 4.14.x (/4.14/) | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
+| SIEM Platform | Wazuh Manager / Indexer / Dashboard / Agent | Wazuh 5.0.0 (5.x) | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
 | Endpoint Telemetry | Sysinternals Sysmon64 + SwiftOnSecurity/sysmon-config | Sysmon64 | Sysmon64 + SwiftOnSecurity schema 4.50 (commit 1836897f, merged Event ID 10 lsass.exe) | Đã kiểm chứng (Phần 2) |
 | Adversary Emulation | Invoke-AtomicRedTeam + atomics | Repository chính thức Red Canary | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
 
 ## 7. Bảng MITRE Coverage
 
-| MITRE ID | Kỹ thuật (Technique) | Nguồn log & Event ID mục tiêu | Custom Rule ID | Trạng thái xác minh End-to-End |
+| MITRE ID | Kỹ thuật (Technique) | Nguồn log & Event ID mục tiêu | Sigma Rule (Security Analytics) | Trạng thái xác minh End-to-End |
 |---|---|---|---|---|
-| T1059.001 | Command and Scripting Interpreter: PowerShell | PowerShell/Operational (4104) hoặc Sysmon (1) trên Win11-Endpoint | 100101 | [CHƯA KIỂM CHỨNG] |
-| T1105 | Ingress Tool Transfer | Sysmon (1, 3, 11) trên Win11-Endpoint | 100102 | [CHƯA KIỂM CHỨNG] |
-| T1003.001 | OS Credential Dumping: LSASS Memory | Sysmon (10 — ProcessAccess vào lsass.exe) trên Win11-Endpoint | 100103 | [CHƯA KIỂM CHỨNG] |
-| T1053.005 | Scheduled Task/Job: Scheduled Task | Security (4698) hoặc Sysmon (1) trên Win11-Endpoint | 100104 | [CHƯA KIỂM CHỨNG] |
-| T1558.003 | Steal or Forge Kerberos Tickets: Kerberoasting | Security (4769 trên AD-Server) | 100105 | [CHƯA KIỂM CHỨNG] |
-| T1003.006 | OS Credential Dumping: DCSync | Security (4662 với Replication Extended Rights GUIDs trên AD-Server) | 100106 | [CHƯA KIỂM CHỨNG] |
+| T1059.001 | Command and Scripting Interpreter: PowerShell | PowerShell/Operational (4104) hoặc Sysmon (1) trên Win11-Endpoint | t1059-001-powershell.yml | [CHƯA KIỂM CHỨNG] |
+| T1105 | Ingress Tool Transfer | Sysmon (1, 3, 11) trên Win11-Endpoint | t1105-ingress-tool-transfer.yml | [CHƯA KIỂM CHỨNG] |
+| T1003.001 | OS Credential Dumping: LSASS Memory | Sysmon (10 — ProcessAccess vào lsass.exe) trên Win11-Endpoint | t1003-001-lsass-memory.yml | [CHƯA KIỂM CHỨNG] |
+| T1053.005 | Scheduled Task/Job: Scheduled Task | Security (4698) hoặc Sysmon (1) trên Win11-Endpoint | t1053-005-scheduled-task.yml | [CHƯA KIỂM CHỨNG] |
+| T1558.003 | Steal or Forge Kerberos Tickets: Kerberoasting | Security (4769 trên AD-Server) | t1558-003-kerberoasting.yml | [CHƯA KIỂM CHỨNG] |
+| T1003.006 | OS Credential Dumping: DCSync | Security (4662 với Replication Extended Rights GUIDs trên AD-Server) | t1003-006-dcsync.yml | [CHƯA KIỂM CHỨNG] |
 
 ## 8. Roadmap
 
 1. Mở rộng độ phủ Detection Engineering: Bổ sung thêm các kỹ thuật Lateral Movement (T1021.001 RDP, T1021.002 SMB/Windows Admin Shares), Account Manipulation và Persistence qua Windows Registry / WMI Event Subscription.
 2. Tối ưu hóa False Positive & Baseline môi trường: Thu thập thêm mẫu nhiễu vận hành thực tế từ tiến trình hệ thống Windows 11 / Windows Server 2022 (MsMpEng.exe, svchost.exe, tác vụ bảo trì định kỳ của AD) để tinh chỉnh điều kiện loại trừ chính xác hơn mà không tạo điểm mù (Blind Spot).
-3. Lộ trình nâng cấp & Migration từ Wazuh 4.14.x lên Wazuh 5.0:
-   - Nghiên cứu sự thay đổi kiến trúc lớn trên Wazuh 5.0 (chuyển sang đường dẫn /var/wazuh-manager, giao thức kết nối sự kiện Agent qua port 1517/TCP, loại bỏ cơ chế XML Decoders/Rules truyền thống).
-   - Chuyển đổi bộ 6 Custom XML Rules (local_rules.xml) và filterlog Decoder sang chuẩn Wazuh Engine YAML, ánh xạ trường theo Wazuh Common Schema (WCS) và đối chiếu với Sigma Detectors trên nhánh 5.x.
+3. Mở rộng Wazuh 5.0 Engine & Custom Decoders chuyên sâu:
+   - Xây dựng Custom Decoder trên Wazuh 5.0 Engine để bóc tách chi tiết các trường nhật ký tường lửa pfSense filterlog theo chuẩn Wazuh Common Schema (WCS) vào luồng wazuh-events-v5-network-activity.
+   - Mở rộng thêm các luật Sigma và tương quan cảnh báo đa bước (Correlation Rules) trên Wazuh Indexer Security Analytics.
 
 ## 9. Lưu ý học tập & Giấy phép
 

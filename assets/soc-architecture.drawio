@@ -46,7 +46,7 @@
         </mxCell>
 
         <!-- Wazuh-SIEM -->
-        <mxCell id="wazuh-siem" value="&lt;b&gt;Wazuh-SIEM (192.168.100.10)&lt;/b&gt;&lt;br&gt;Ubuntu Server 24.04.5 LTS&lt;br&gt;Wazuh 4.14.x (Manager / Indexer / Dashboard)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="wazuh-siem" value="&lt;b&gt;Wazuh-SIEM (192.168.100.10)&lt;/b&gt;&lt;br&gt;Ubuntu Server 24.04.5 LTS&lt;br&gt;Wazuh 5.0.0 (Manager / Indexer / Dashboard)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="635" y="366" width="220" height="84" as="geometry" />
         </mxCell>
 
@@ -98,7 +98,7 @@
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="f-agent-win11" value="Agent 1514, 1515/TCP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.4;endArrow=classic;fontSize=10;exitX=1;exitY=0.56;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.464;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="win11" target="wazuh-siem">
+        <mxCell id="f-agent-win11" value="Agent 1517/TCP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.4;endArrow=classic;fontSize=10;exitX=1;exitY=0.56;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.464;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="win11" target="wazuh-siem">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="355" y="258" />
@@ -107,7 +107,7 @@
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="f-agent-ad" value="Agent 1514, 1515/TCP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.4;endArrow=classic;fontSize=10;exitX=1;exitY=0.762;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.762;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="ad-server" target="wazuh-siem">
+        <mxCell id="f-agent-ad" value="Agent 1517/TCP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.4;endArrow=classic;fontSize=10;exitX=1;exitY=0.762;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.762;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="ad-server" target="wazuh-siem">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 

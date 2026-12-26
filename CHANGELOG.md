@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án SOC Home Lab đều được ghi
 
 ## [Unreleased]
 
+### Changed
+- Đồng bộ kiến trúc Lab và tài liệu tường lửa sang Wazuh 5.0.0:
+  - Cập nhật quy hoạch Firewall Rules tab LAN trên pfSense: bỏ 2 rule TCP 1514 và 1515, thay bằng 1 rule Pass TCP 1517 từ LAN subnets tới Wazuh-SIEM (192.168.100.10) đặt trên rule Block RFC1918.
+  - Cập nhật sơ đồ kiến trúc (assets/soc-architecture.drawio, assets/soc-architecture.svg) và tài liệu (docs/01-pfsense-network.md, README.md) theo kiến trúc Wazuh 5.0.0 (cổng Agent HTTPS/TCP 1517, tiếp nhận Syslog UDP 514 qua rsyslog + Wazuh Agent nội bộ, Data Streams wazuh-events-v5-* và Security Analytics Sigma Detectors).
+
 ### Added
 - Phần 2 — Active Directory, GPO Audit, Windows 11 Endpoint, Sysmon & SACL DCSync:
   - Nâng cấp AD-Server (192.168.10.10) lên Domain Controller cho miền soc.local, cấu hình DNS Forwarder (8.8.8.8), đồng bộ NTP (pool.ntp.org), tạo tài khoản user01 và svc_sql (gắn SPN MSSQLSvc/ad-server.soc.local:1433).

@@ -3,7 +3,7 @@
 ## Mục tiêu
 
 - Thiết lập 3 vùng mạng (WAN, LAN, SOC) trên VMware Workstation và dựng hệ điều hành nền (Base OS) cho 4 máy ảo.
-- Cấu hình pfSense CE 2.9.2 cấp Internet cho Lab, cô lập lưu lượng giữa vùng LAN và SOC (chỉ mở cổng TCP 1514–1515 về Wazuh-SIEM), khóa trang quản trị WebGUI chỉ cho Host PC (192.168.100.2) và đẩy nhật ký tường lửa qua Remote Syslog (UDP 514).
+- Cấu hình pfSense CE 2.9.2 cấp Internet cho Lab, cô lập lưu lượng giữa vùng LAN và SOC (chỉ mở cổng TCP 1517 về Wazuh-SIEM), khóa trang quản trị WebGUI chỉ cho Host PC (192.168.100.2) và đẩy nhật ký tường lửa qua Remote Syslog (UDP 514).
 - Máy và IP liên quan:
   - Host PC: Card VMnet1 (192.168.100.2/24, để trống Default Gateway).
   - pfSense (pfSense CE 2.9.2): WAN nhận DHCP (VMnet8), LAN 192.168.10.1/24 (LAN Segment Endpoint), SOC 192.168.100.1/24 (VMnet1).
@@ -143,14 +143,13 @@
 1. Trên Host PC (192.168.100.2), mở trình duyệt truy cập https://192.168.100.1 và đăng nhập thành công vào WebGUI pfSense (sau đó đóng trình duyệt bên Win11-Endpoint).
 2. Ngay trên WebGUI ở Host PC, vào System → Advanced → Admin Access:
    - Tích chọn Disable webConfigurator anti-lockout rule → nhấn Save (để máy trong vùng LAN không còn lách qua rule mặc định vào WebGUI được nữa).
-3. Vào Firewall → Rules → LAN, xóa (hoặc tắt) 2 rule Default allow LAN... mặc định và tạo 4 rule theo đúng thứ tự từ trên xuống dưới:
+3. Vào Firewall → Rules → LAN, xóa (hoặc tắt) 2 rule Default allow LAN... mặc định và tạo 3 rule theo đúng thứ tự từ trên xuống dưới:
 
 | Thứ tự | Action | Protocol | Source | Destination | Port | Log | Description |
 |---|---|---|---|---|---|---|---|
-| 1 | Pass | IPv4 TCP | LAN subnets | Address or Alias: 192.168.100.10 | 1514 | Tắt | Allow Wazuh Agent Events |
-| 2 | Pass | IPv4 TCP | LAN subnets | Address or Alias: 192.168.100.10 | 1515 | Tắt | Allow Wazuh Agent Enrollment |
-| 3 | Block | IPv4 * | LAN subnets | Address or Alias: RFC1918 | * | Tích bật | Block LAN to RFC1918 |
-| 4 | Pass | IPv4 * | LAN subnets | Any | * | Tắt | Allow LAN to Internet |
+| 1 | Pass | IPv4 TCP | LAN subnets | Address or Alias: 192.168.100.10 | 1517 | Tắt | Allow Wazuh Agent |
+| 2 | Block | IPv4 * | LAN subnets | Address or Alias: RFC1918 | * | Tích bật | Block LAN to RFC1918 |
+| 3 | Pass | IPv4 * | LAN subnets | Any | * | Tắt | Allow LAN to Internet |
 
 4. Nhấn Save → Apply Changes, sau đó vào Diagnostics → States → Reset States → nhấn Reset để xóa các phiên kết nối cũ từ Win11-Endpoint.
 
