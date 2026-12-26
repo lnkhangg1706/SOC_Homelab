@@ -2,7 +2,7 @@
 
 ## Mục tiêu
 
-- Triển khai Wazuh 5.0.0 All-in-One (Wazuh Indexer, Wazuh Manager, Wazuh Dashboard) trên máy chủ Wazuh-SIEM (192.168.100.10), tối ưu bộ nhớ JVM Heap phù hợp cấu hình 8 GB RAM, khóa phiên bản gói bằng apt-mark hold và bảo mật thông tin đăng nhập ngoài Git.
+- Triển khai Wazuh 5.0.0 All-in-One (Wazuh Indexer, Wazuh Manager, Wazuh Dashboard) trên máy chủ Wazuh-SIEM (192.168.100.10), tối ưu bộ nhớ JVM Heap phù hợp cấu hình 8 GB RAM và khóa phiên bản gói bằng apt-mark hold.
 - Thiết lập chính sách vòng đời dữ liệu OpenSearch ISM tự động xoay vòng và xóa dữ liệu sau 21 ngày cho hệ thống Data Streams wazuh-events-v5-* của Wazuh 5.0.0.
 - Triển khai Wazuh Agent 5.0.0 kết nối qua cổng HTTPS/TCP 1517 trên AD-Server (192.168.10.10) và Win11-Endpoint (192.168.10.20), thu thập đầy đủ Sysmon, PowerShell, Windows Defender, Directory Service (riêng AD-Server), giám sát toàn vẹn tệp tin (FIM) và khóa Registry Run/RunOnce mà không khai báo trùng kênh Security.
 - Tiếp nhận nhật ký tường lửa pfSense (Syslog UDP 514) vào Wazuh-SIEM thông qua dịch vụ rsyslog (chỉ chấp nhận gói tin từ 192.168.100.1) kết hợp Wazuh Agent nội bộ trên máy chủ.
@@ -18,16 +18,15 @@
 
 ### Bước 1: Cài đặt Wazuh 5.0.0 All-in-One, Tối ưu JVM Heap & Khóa phiên bản gói
 
-1. Đăng nhập SSH hoặc mở cửa sổ dòng lệnh của máy ảo Wazuh-SIEM (192.168.100.10) bằng tài khoản khang, tải trình cài đặt chính thức của Wazuh 5.0.0 và thực thi cài đặt chế độ All-in-One:
+1. Đăng nhập SSH hoặc mở cửa sổ dòng lệnh của máy ảo Wazuh-SIEM (192.168.100.10) bằng tài khoản quản trị Ubuntu, tải trình cài đặt chính thức của Wazuh 5.0.0 và thực thi cài đặt chế độ All-in-One:
 
 ```bash
 curl -sO https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-5.0.0.sh
 sudo bash ./wazuh-install-5.0.0.sh -a
 ```
 
-2. Lưu trữ an toàn mật khẩu quản trị ngoài Git:
-   - Ngay khi trình cài đặt hoàn tất, màn hình hiển thị tài khoản admin cùng mật khẩu khởi tạo (đồng thời được hệ thống lưu tại tệp /etc/wazuh-indexer/export/credentials.env trên máy chủ).
-   - Ghi lại mật khẩu thực tế vào tệp ghi chú cá nhân nằm ngoài phạm vi theo dõi của Git (tuyệt đối không lưu mật khẩu thật hay tệp chứa thông tin xác thực vào repository; mọi tệp cấu hình trong kho mã luôn dùng chuỗi đại diện CHANGE_ME).
+2. Ghi nhận thông tin đăng nhập quản trị và dọn dẹp tệp cài đặt:
+   - Ngay khi trình cài đặt hoàn tất, màn hình hiển thị tài khoản admin cùng mật khẩu khởi tạo (đồng thời được hệ thống lưu tại tệp /etc/wazuh-indexer/export/credentials.env trên máy chủ). Lưu lại mật khẩu này để đăng nhập Wazuh Dashboard.
    - Xóa tệp script cài đặt tại thư mục người dùng sau khi chạy xong:
 
 ```bash

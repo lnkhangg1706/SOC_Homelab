@@ -112,6 +112,6 @@ Toàn bộ kịch bản kiểm thử sử dụng Atomic Red Team chính thức v
 
 ## 9. Lưu ý học tập & Giấy phép
 
-- Phạm vi sử dụng: Toàn bộ kiến trúc, tệp cấu hình mẫu và kịch bản kiểm thử trong repository này được xây dựng chỉ dành riêng cho mục đích học tập, nghiên cứu phòng thủ (Blue Team / SOC L1) trong môi trường Lab cô lập.
+- Phạm vi sử dụng: Toàn bộ kiến trúc, tệp cấu hình mẫu và kịch bản kiểm thử trong dự án này được xây dựng chỉ dành riêng cho mục đích học tập, nghiên cứu phòng thủ (Blue Team / SOC L1) trong môi trường Lab cô lập.
 - Cảnh báo vận hành thực tế (Production Warning): Không sao chép nguyên trạng các cấu hình thử nghiệm phục vụ Lab (như thư mục loại trừ Windows Defender C:\AtomicRedTeam, chứng chỉ tự ký, mật khẩu mẫu CHANGE_ME, hoặc luật phát hiện chưa qua giai đoạn đo lường nhiễu thực tế của doanh nghiệp) áp dụng trực tiếp lên hệ thống Production.
 - Giấy phép: Dự án được phát hành dưới giấy phép [MIT License](LICENSE). Xem lịch sử cập nhật chi tiết tại [CHANGELOG.md](CHANGELOG.md).

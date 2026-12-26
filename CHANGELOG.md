@@ -13,7 +13,7 @@ Mọi thay đổi đáng chú ý của dự án SOC Home Lab đều được ghi
 
 ### Added
 - Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules (tài liệu & cấu hình chuẩn bị triển khai):
-  - Soạn tài liệu triển khai trực quan docs/03-wazuh-siem.md cho Wazuh 5.0.0 All-in-One (tối ưu JVM Heap 2g trên VM 8 GB RAM, khóa phiên bản bằng apt-mark hold, mật khẩu giữ ngoài Git).
+  - Soạn tài liệu triển khai trực quan docs/03-wazuh-siem.md cho Wazuh 5.0.0 All-in-One (tối ưu JVM Heap 2g trên VM 8 GB RAM và khóa phiên bản bằng apt-mark hold).
   - Tạo chính sách vòng đời dữ liệu configs/wazuh/ism-retention-policy.json lưu trữ 21 ngày (1d rollover + 20d delete) cho Data Streams wazuh-events-v5-*.
   - Tạo bản cấu hình mẫu đã làm sạch configs/wazuh/ossec-sanitized.conf cho Wazuh Agent 5.0.0 trên Windows (kết nối TCP 1517, thu thập Sysmon, PowerShell, Windows Defender, Directory Service trên DC, FIM và Registry Run/RunOnce, không trùng kênh Security) và configs/wazuh/rsyslog-pfsense.conf tiếp nhận Syslog UDP 514 chỉ từ 192.168.100.1.
   - Xây dựng bộ 6 Custom Sigma Rules chuẩn Wazuh 5.0 WCS tại configs/wazuh/sigma-rules/ (T1059.001, T1105, T1003.001 loại trừ MsMpEng.exe, T1053.005, T1558.003 trên AD-Server và T1003.006 với 3 Replication GUIDs) gắn với Security Analytics Detector.
@@ -27,8 +27,7 @@ Mọi thay đổi đáng chú ý của dự án SOC Home Lab đều được ghi
   - Thiết lập phân vùng 3 mạng (WAN VMnet8 NAT, LAN Segment Endpoint 192.168.10.0/24, SOC VMnet1 Host-Only 192.168.100.0/24), tạo Alias RFC1918, tắt Anti-Lockout Rule và áp dụng bộ Firewall Rules cô lập LAN/SOC.
   - Cấu hình Remote Syslog (BSD RFC 3164, UDP 514) đẩy Firewall Events từ cổng SOC về Wazuh-SIEM (192.168.100.10).
   - Xuất bản sao lưu cấu hình đã làm sạch khóa nhạy cảm tại configs/pfsense/config-sanitized.xml và hoàn thiện tài liệu docs/01-pfsense-network.md kèm 13 ảnh chụp bằng chứng thực tế.
-- Phần 0 — Khởi tạo Repository độc lập:
-  - Khởi tạo Git repository cô lập tại SOC_Homelab kèm .gitignore chặn thông tin nhạy cảm, khóa bí mật, bản xuất cấu hình thô chưa làm sạch và dữ liệu dump/capture.
+- Phần 0 — Khởi tạo cấu trúc dự án SOC Home Lab:
   - Tạo khung tài liệu tổng quan README.md (9 mục chuẩn), giấy phép LICENSE (MIT) và lịch sử thay đổi CHANGELOG.md.
   - Tạo sơ đồ kiến trúc mạng & luồng telemetry tối giản chuẩn Draw.io (assets/soc-architecture.drawio và assets/soc-architecture.svg).
   - Tạo cây thư mục chuẩn cho docs/, configs/ (pfsense, ad-endpoint, sysmon, wazuh), assets/images/ (01-pfsense, 02-ad-endpoint, 03-wazuh, 04-test-cases) và khuôn mẫu kiểm thử test-cases/_template.md.
