@@ -72,7 +72,7 @@ sudo sed -i '/stream-events-policy:/,/custom:/ s/custom: false/custom: true/' /e
 2. Cập nhật chính sách trên giao diện Wazuh Dashboard:
    - Mở Menu (☰) ở góc trên bên trái → chọn Indexer management → Index Management → chọn State management policies.
    - Nhấn vào chính sách stream-events-policy → chọn Edit → chọn JSON editor.
-   - Mở tệp [configs/wazuh/ism-retention-policy.json](../configs/wazuh/ism-retention-policy.json), sao chép toàn bộ policy trong tệp và thay thế toàn bộ policy gốc  → nhấn Update.
+   - Mở tệp [configs/wazuh/ism-retention-policy.json](../configs/wazuh/ism-retention-policy.json), sao chép toàn bộ policy trong tệp và thay thế toàn bộ policy gốc → nhấn Update.
 3. Áp dụng ngay cho các chỉ mục nền hiện hữu:
    - Chuyển sang mục Policy managed indexes, nhấn nút Change policy ở góc trên bên phải:
      - Ô Managed indices: nhập .ds-wazuh-events-v5-* rồi nhấn Enter để tạo thẻ wildcard (không áp dụng cho các chỉ mục khác như findings, metrics hay raw-events).
@@ -104,16 +104,18 @@ Invoke-WebRequest -Uri https://packages.wazuh.com/production/5.x/windows/wazuh-a
 NET START Wazuh
 ```
 
-### Bước 4: Cấu hình Thu thập Kênh Log Mở rộng, FIM & Registry Run/RunOnce
+### Bước 4: Cấu hình Tập trung Kênh Log Mở rộng, FIM & Registry Run/RunOnce qua Wazuh Dashboard
 
-Mặc định sau khi cài đặt, tệp cấu hình C:\Program Files (x86)\ossec-agent\ossec.conf trên Windows đã khai báo sẵn 3 kênh Application, Security (kèm bộ lọc loại nhiễu không chặn các Event ID mục tiêu 4698, 4769, 4662) và System. Không khai báo lặp lại kênh Security để tránh nhân đôi sự kiện. Bản cấu hình chuẩn đã làm sạch khóa đăng ký được lưu tham chiếu tại [configs/wazuh/ossec-sanitized.conf](../configs/wazuh/ossec-sanitized.conf).
+Thay vì mở Notepad chỉnh tay tệp ossec.conf trên từng máy Windows, ta quản lý tập trung bằng tính năng Agent Groups (agent.conf) ngay trên Wazuh Dashboard. Mặc định mỗi Windows Agent đã thu thập sẵn 3 kênh Application, Security (kèm bộ lọc loại nhiễu không chặn các Event ID mục tiêu 4698, 4769, 4662) và System trong ossec.conf cục bộ; tệp agent.conf của nhóm sẽ được tự động gộp thêm vào mà không khai báo trùng kênh Security, đồng thời Wazuh Manager tự đẩy cấu hình và tự khởi động lại dịch vụ Agent (nhờ tùy chọn auto_restart mặc định là yes). Bản tham chiếu đầy đủ được lưu tại [configs/wazuh/ossec-sanitized.conf](../configs/wazuh/ossec-sanitized.conf).
 
-1. Cấu hình trên cả hai máy AD-Server và Win11-Endpoint:
-   - Mở Start → tìm Notepad → chuột phải chọn Run as administrator.
-   - Chọn File → Open... → chuyển bộ lọc tệp sang All Files (*.*) và mở tệp C:\Program Files (x86)\ossec-agent\ossec.conf.
-   - Tìm xuống ngay bên dưới các khối localfile mặc định (Application, Security, System) và chèn bổ sung 3 kênh nhật ký Sysmon, PowerShell cùng Windows Defender:
+1. Tạo nhóm cấu hình chung cho các máy Windows (windows-endpoints):
+   - Trên Wazuh Dashboard, mở Menu (☰) → Agents management → Groups → nhấn Add new group.
+   - Nhập tên nhóm là windows-endpoints → nhấn Save new group.
+   - Mở nhóm windows-endpoints → chuyển sang tab Files → nhấn Edit group configuration (biểu tượng bút chì bên cạnh agent.conf).
+   - Dán khối cấu hình bổ sung 3 kênh nhật ký Sysmon, PowerShell, Windows Defender cùng giám sát toàn vẹn tệp tin (FIM) thời gian thực và nhánh Registry Run / RunOnce bên dưới → nhấn Save:
 
 ```xml
+<agent_config os="Windows">
   <localfile>
     <location>Microsoft-Windows-Sysmon/Operational</location>
     <log_format>eventchannel</log_format>
@@ -128,35 +130,37 @@ Mặc định sau khi cài đặt, tệp cấu hình C:\Program Files (x86)\osse
     <location>Microsoft-Windows-Windows Defender/Operational</location>
     <log_format>eventchannel</log_format>
   </localfile>
-```
 
-2. Cấu hình bổ sung riêng trên máy chủ AD-Server:
-   - Ngay bên dưới 3 khối vừa thêm trong tệp C:\Program Files (x86)\ossec-agent\ossec.conf của AD-Server, chèn thêm khối thu thập kênh Directory Service của Domain Controller:
-
-```xml
-  <localfile>
-    <location>Directory Service</location>
-    <log_format>eventchannel</log_format>
-  </localfile>
-```
-
-3. Cấu hình giám sát toàn vẹn tệp tin (FIM) thời gian thực và khóa Registry khởi động tự động (Run / RunOnce) trên cả AD-Server và Win11-Endpoint:
-   - Vẫn trong tệp C:\Program Files (x86)\ossec-agent\ossec.conf, tìm đến thẻ syscheck, đảm bảo thẻ disabled đặt là no và bổ sung giám sát thời gian thực cho các thư mục hay bị lợi dụng thả công cụ (C:\Users\Public, C:\Windows\Temp, C:\Windows\Tasks) cùng hai nhánh Registry Run và RunOnce:
-
-```xml
+  <syscheck>
+    <disabled>no</disabled>
     <directories check_all="yes" realtime="yes">C:\Users\Public</directories>
     <directories check_all="yes" realtime="yes">C:\Windows\Temp</directories>
     <directories check_all="yes" realtime="yes">C:\Windows\Tasks</directories>
     <windows_registry arch="both">HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run</windows_registry>
     <windows_registry arch="both">HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\RunOnce</windows_registry>
+  </syscheck>
+</agent_config>
 ```
 
-4. Lưu tệp và khởi động lại dịch vụ Wazuh Agent trên giao diện Windows:
-   - Trong Notepad nhấn File → Save.
-   - Nhấn tổ hợp Win + R → gõ services.msc → nhấn Enter.
-   - Tìm dịch vụ Wazuh trong danh sách → chuột phải chọn Restart trên cả hai máy AD-Server và Win11-Endpoint.
-5. Kiểm tra kết nối và luồng dữ liệu trên Wazuh Dashboard:
-   - Quay lại trình duyệt trên Host PC, mở Menu (☰) → Agents management → Summary để xác nhận cả hai máy AD-Server và Win11-Endpoint chuyển sang trạng thái Active.
+   - Chuyển sang tab Agents của nhóm windows-endpoints → nhấn Manage agents → chọn cả hai máy AD-Server và Win11-Endpoint → nhấn Apply changes.
+
+2. Tạo nhóm cấu hình bổ sung riêng cho Domain Controller (ad-dc):
+   - Quay lại Menu (☰) → Agents management → Groups → nhấn Add new group → nhập tên ad-dc → nhấn Save new group.
+   - Mở nhóm ad-dc → tab Files → nhấn Edit group configuration và dán khối thu thập kênh Directory Service bên dưới → nhấn Save:
+
+```xml
+<agent_config os="Windows">
+  <localfile>
+    <location>Directory Service</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+</agent_config>
+```
+
+   - Chuyển sang tab Agents của nhóm ad-dc → nhấn Manage agents → chọn riêng máy AD-Server → nhấn Apply changes (Wazuh hỗ trợ một Agent thuộc nhiều nhóm cùng lúc và tự động gộp cấu hình).
+
+3. Kiểm tra đồng bộ cấu hình và luồng dữ liệu trên Wazuh Dashboard:
+   - Vào Menu (☰) → Agents management → Summary: chờ khoảng 1 phút để xác nhận cả AD-Server và Win11-Endpoint ở trạng thái Active và hiển thị đúng nhóm đã gán.
    - Vào Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-system-activity để xác nhận các sự kiện Windows Security, Sysmon và PowerShell từ cả hai máy đang đổ về thời gian thực.
 
 <!-- ẢNH CẦN CHỤP: Các sự kiện Sysmon và Windows Event từ AD-Server và Win11-Endpoint hiển thị trên Explore → Discover (assets/images/03-wazuh/03-wazuh-windows-events-discover.png) -->
@@ -214,13 +218,13 @@ sudo ss -ulpn | grep ':514 '
 ### Bước 6: Cài đặt Wazuh Agent Nội bộ trên Wazuh-SIEM để Đọc /var/log/pfsense.log
 
 1. Trên Wazuh Dashboard, vào Menu (☰) → Agents management → Summary → nhấn Deploy new agent: chọn Linux (DEB amd64), Server address là 192.168.100.10, Agent name là Wazuh-SIEM và sao chép chuỗi khóa WAZUH_ENROLLMENT_TOKEN.
-2. Trên cửa sổ dòng lệnh của Wazuh-SIEM, đảm bảo kho gói chính thức nhánh 5.x sẵn sàng, cài đặt wazuh-agent (thay CHANGE_ME bằng chuỗi Enrollment Token vừa lấy) và khóa cứng phiên bản gói bằng apt-mark hold:
+2. Trên cửa sổ dòng lệnh của Wazuh-SIEM, đảm bảo kho gói chính thức nhánh 5.x sẵn sàng, cài đặt wazuh-agent (thay xxxx... bằng chuỗi Enrollment Token vừa lấy) và khóa cứng phiên bản gói bằng apt-mark hold:
 
 ```bash
 curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | sudo gpg --dearmor -o /usr/share/keyrings/wazuh.gpg --yes
 echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/production/5.x/apt/ stable main" | sudo tee /etc/apt/sources.list.d/wazuh.list > /dev/null
 sudo apt-get update
-sudo WAZUH_ENROLLMENT_TOKEN='CHANGE_ME' WAZUH_AGENT_NAME='Wazuh-SIEM' apt-get install -y wazuh-agent
+sudo WAZUH_ENROLLMENT_TOKEN='xxxx...' WAZUH_AGENT_NAME='Wazuh-SIEM' apt-get install -y wazuh-agent
 sudo apt-mark hold wazuh-agent
 ```
 
