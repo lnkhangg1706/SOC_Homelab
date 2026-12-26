@@ -61,7 +61,7 @@ Lưu ý tài nguyên: Tổng RAM cấp phát cho 4 VM là 17 GB trên nền 32 G
 Các tài liệu hướng dẫn triển khai chi tiết được xây dựng và xác minh tuần tự theo từng giai đoạn:
 
 1. Phần 1 — Hạ tầng mạng VMware, Base OS 4 VM & pfSense CE 2.9.2: [docs/01-pfsense-network.md](docs/01-pfsense-network.md) — Đã triển khai & kiểm chứng
-2. Phần 2 — Active Directory (soc.local), GPO Audit, Endpoint, Sysmon & SACL DCSync: [docs/02-ad-windows-endpoint.md](docs/02-ad-windows-endpoint.md) — Đã triển khai (cần xác nhận đồng bộ lại Audit CSE & SACL trước Phần 4)
+2. Phần 2 — Active Directory (soc.local), GPO Audit, Endpoint, Sysmon & SACL DCSync: [docs/02-ad-windows-endpoint.md](docs/02-ad-windows-endpoint.md) — Đã triển khai & kiểm chứng
 3. Phần 3 — Wazuh 4.14.x SIEM, OpenSearch ISM, Agents, Syslog & 6 Custom Rules: docs/03-wazuh-siem.md — [CHƯA KIỂM CHỨNG]
 
 ## 5. Kiểm thử & Test Cases
