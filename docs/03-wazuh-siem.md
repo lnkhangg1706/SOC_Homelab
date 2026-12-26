@@ -72,10 +72,9 @@ sudo sed -i '/stream-events-policy:/,/custom:/ s/custom: false/custom: true/' /e
 2. Cập nhật chính sách trên giao diện Wazuh Dashboard:
    - Mở Menu (☰) ở góc trên bên trái → chọn Indexer management → Index Management → chọn State management policies.
    - Nhấn vào chính sách stream-events-policy → chọn Edit → chọn JSON editor.
-   - Mở tệp [configs/wazuh/ism-retention-policy.json](../configs/wazuh/ism-retention-policy.json), sao chép phần cấu hình trạng thái hot (rollover min_index_age: 1d, chuyển tiếp sang delete với min_rollover_age: 20d) và trạng thái delete cập nhật vào nội dung policy → nhấn Update.
+   - Mở tệp [configs/wazuh/ism-retention-policy.json](../configs/wazuh/ism-retention-policy.json), sao chép toàn bộ policy trong tệp và thay thế toàn bộ policy gốc  → nhấn Update.
 3. Áp dụng ngay cho các chỉ mục nền hiện hữu:
-   - Chuyển sang mục Policy managed indexes (ở cột menu bên trái, ngay dưới State management policies) và bật công tắc Show data stream indexes ở góc phải ô tìm kiếm để kiểm tra danh sách chỉ mục.
-   - Nhấn nút Change policy ở góc trên bên phải:
+   - Chuyển sang mục Policy managed indexes, nhấn nút Change policy ở góc trên bên phải:
      - Ô Managed indices: nhập .ds-wazuh-events-v5-* rồi nhấn Enter để tạo thẻ wildcard (không áp dụng cho các chỉ mục khác như findings, metrics hay raw-events).
      - Ô State filters: để trống.
      - Mục New policy: chọn stream-events-policy và giữ tùy chọn Keep indices in their current state after the policy takes effect → nhấn Change.
@@ -86,12 +85,12 @@ sudo sed -i '/stream-events-policy:/,/custom:/ s/custom: false/custom: true/' /e
 
 ### Bước 3: Khởi tạo Enrollment Token và Cài đặt Wazuh Agent 5.0.0 qua cổng 1517/TCP
 
-1. Trên giao diện Wazuh Dashboard (từ Host PC), vào Menu (☰) → Agents management → Summary → nhấn Deploy new agent:
+1. Trên giao diện Wazuh Dashboard (từ Host PC), vào Menu (☰) → Agents management → Summary → nhấn Deploy new agent để tạo khóa đăng ký cho từng máy Windows:
    - Bước chọn hệ điều hành: chọn Windows (MSI 64-bit).
-   - Server address: nhập 192.168.100.10 (giao thức kết nối và đăng ký đều đi qua cổng hợp nhất HTTPS/TCP 1517 đã mở trên pfSense).
-   - Đặt Agent name lần lượt là AD-Server (cho máy chủ Domain Controller) và Win11-Endpoint (cho máy trạm Windows 11).
-   - Sao chép chuỗi khóa đăng ký WAZUH_ENROLLMENT_TOKEN hiển thị trên màn hình (trong khối lệnh mẫu bên dưới ký hiệu là CHANGE_ME).
-2. Trên máy ảo AD-Server (192.168.10.10), mở Windows PowerShell (Run as Administrator), tải bộ cài Wazuh Agent 5.0.0 chính thức và cài đặt tự động (thay CHANGE_ME bằng chuỗi Enrollment Token lấy từ Dashboard):
+   - Mục Server address: nhập 192.168.100.10, giữ nguyên cổng mặc định 1517 (HTTPS/TCP) và path prefix /wazuh-manager/.
+   - Mục Enrollment token: nhấn Generate new token (giữ mặc định phần Advanced options, không cần chỉnh thêm).
+   - Mục Agent name: nhập AD-Server (lặp lại quy trình tương tự để tạo token riêng cho Win11-Endpoint). Dashboard sẽ hiển thị sẵn lệnh PowerShell kèm chuỗi WAZUH_ENROLLMENT_TOKEN thực tế để sao chép chạy trực tiếp, hoặc sao chép riêng chuỗi token thay vào vị trí CHANGE_ME trong lệnh mẫu bên dưới.
+2. Trên máy ảo AD-Server (192.168.10.10), mở Windows PowerShell (Run as Administrator) và chạy lệnh tải bộ cài Wazuh Agent 5.0.0 kèm Enrollment Token vừa tạo (thay CHANGE_ME bằng token thực tế):
 
 ```powershell
 Invoke-WebRequest -Uri "https://packages.wazuh.com/production/5.x/windows/wazuh-agent-5.0.0.msi" -OutFile "$env:TEMP\wazuh-agent-5.0.0.msi"
