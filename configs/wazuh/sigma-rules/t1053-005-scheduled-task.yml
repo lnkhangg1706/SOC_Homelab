@@ -1,0 +1,35 @@
+id: 7a1d5e11-3c4b-4d8a-9f04-105300500004
+enabled: true
+status: experimental
+level: high
+metadata:
+  title: SOC Lab - Scheduled Task Creation (T1053.005)
+  description: Detects creation of Windows Scheduled Tasks via Security Event ID 4698 or Sysmon Event ID 1 (schtasks.exe / Register-ScheduledTask).
+  author: SOC Home Lab
+logsource:
+  product: windows-soc
+  service: security
+detection:
+  selection_sec4698:
+    event.code: '4698'
+  selection_sysmon1_schtasks:
+    event.code: '1'
+    process.name: 'schtasks.exe'
+    process.command_line|contains: '/create'
+  selection_sysmon1_ps_task:
+    event.code: '1'
+    process.command_line|contains:
+      - 'Register-ScheduledTask'
+      - 'New-ScheduledTaskAction'
+  condition: selection_sec4698 or selection_sysmon1_schtasks or selection_sysmon1_ps_task
+mitre:
+  tactic:
+    id:
+      - TA0003
+    name:
+      - Persistence
+  technique:
+    id:
+      - T1053.005
+    name:
+      - Scheduled Task

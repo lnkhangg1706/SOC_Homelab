@@ -1,0 +1,32 @@
+id: 7a1d5e11-3c4b-4d8a-9f05-155800300005
+enabled: true
+status: experimental
+level: high
+metadata:
+  title: SOC Lab - Kerberoasting RC4 Service Ticket Request on DC (T1558.003)
+  description: Detects Kerberos TGS ticket requests (Event ID 4769) using weak RC4 encryption (0x17) for service accounts on AD-Server.
+  author: SOC Home Lab
+logsource:
+  product: windows-soc
+  service: security
+detection:
+  selection_kerberoast:
+    event.code: '4769'
+    wazuh.agent.name: 'AD-Server'
+    event.original|contains: '0x17'
+  filter_krbtgt:
+    service.name: 'krbtgt'
+  filter_machine_spn:
+    service.name|endswith: '$'
+  condition: selection_kerberoast and not filter_krbtgt and not filter_machine_spn
+mitre:
+  tactic:
+    id:
+      - TA0006
+    name:
+      - Credential Access
+  technique:
+    id:
+      - T1558.003
+    name:
+      - Kerberoasting

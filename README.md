@@ -62,7 +62,7 @@ Các tài liệu hướng dẫn triển khai chi tiết được xây dựng và
 
 1. Phần 1 — Hạ tầng mạng VMware, Base OS 4 VM & pfSense CE 2.9.2: [docs/01-pfsense-network.md](docs/01-pfsense-network.md) — Đã triển khai & kiểm chứng
 2. Phần 2 — Active Directory (soc.local), GPO Audit, Endpoint, Sysmon & SACL DCSync: [docs/02-ad-windows-endpoint.md](docs/02-ad-windows-endpoint.md) — Đã triển khai & kiểm chứng
-3. Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules: docs/03-wazuh-siem.md — [CHƯA KIỂM CHỨNG]
+3. Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules: [docs/03-wazuh-siem.md](docs/03-wazuh-siem.md) — [CHƯA KIỂM CHỨNG]
 
 ## 5. Kiểm thử & Test Cases
 

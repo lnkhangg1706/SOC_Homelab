@@ -1,0 +1,53 @@
+id: 7a1d5e11-3c4b-4d8a-9f02-110500000002
+enabled: true
+status: experimental
+level: high
+metadata:
+  title: SOC Lab - Ingress Tool Transfer via Windows Utilities (T1105)
+  description: Detects remote file download activity across Sysmon ProcessCreate (1), NetworkConnect (3), and FileCreate (11).
+  author: SOC Home Lab
+logsource:
+  product: windows-soc
+  service: sysmon
+detection:
+  selection_sysmon1:
+    event.code: '1'
+    process.command_line|contains:
+      - 'urlcache'
+      - 'bitsadmin'
+      - 'Start-BitsTransfer'
+      - 'Invoke-WebRequest'
+      - 'DownloadFile'
+      - 'curl.exe '
+  selection_sysmon3:
+    event.code: '3'
+    process.name:
+      - 'certutil.exe'
+      - 'bitsadmin.exe'
+      - 'mshta.exe'
+  selection_sysmon11:
+    event.code: '11'
+    process.name:
+      - 'certutil.exe'
+      - 'bitsadmin.exe'
+      - 'curl.exe'
+      - 'powershell.exe'
+      - 'pwsh.exe'
+    file.path|contains:
+      - '\Users\Public\'
+      - '\Windows\Temp\'
+      - '\AppData\Local\Temp\'
+  filter_ps_policy_test:
+    file.path|contains: '__PSScriptPolicyTest_'
+  condition: (selection_sysmon1 or selection_sysmon3 or selection_sysmon11) and not filter_ps_policy_test
+mitre:
+  tactic:
+    id:
+      - TA0011
+    name:
+      - Command and Control
+  technique:
+    id:
+      - T1105
+    name:
+      - Ingress Tool Transfer

@@ -1,0 +1,35 @@
+id: 7a1d5e11-3c4b-4d8a-9f06-100300600006
+enabled: true
+status: experimental
+level: critical
+metadata:
+  title: SOC Lab - Active Directory DCSync Replication Attempt (T1003.006)
+  description: Detects non-machine accounts exercising AD replication extended rights GUIDs in Security Event ID 4662 on AD-Server.
+  author: SOC Home Lab
+logsource:
+  product: windows-soc
+  service: security
+detection:
+  selection_dcsync:
+    event.code: '4662'
+    wazuh.agent.name: 'AD-Server'
+    event.original|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+      - '89e95b76-444d-4c62-991a-0facbeda640c'
+  filter_machine_accounts:
+    user.name|endswith: '$'
+  filter_system:
+    user.name: 'SYSTEM'
+  condition: selection_dcsync and not filter_machine_accounts and not filter_system
+mitre:
+  tactic:
+    id:
+      - TA0006
+    name:
+      - Credential Access
+  technique:
+    id:
+      - T1003.006
+    name:
+      - DCSync

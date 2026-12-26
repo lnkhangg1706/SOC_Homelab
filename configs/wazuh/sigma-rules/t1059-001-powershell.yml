@@ -1,0 +1,53 @@
+id: 7a1d5e11-3c4b-4d8a-9f01-105900100001
+enabled: true
+status: experimental
+level: high
+metadata:
+  title: SOC Lab - Suspicious PowerShell Execution (T1059.001)
+  description: Detects suspicious PowerShell script blocks (Event ID 4104) or encoded/download PowerShell command lines (Sysmon Event ID 1).
+  author: SOC Home Lab
+logsource:
+  product: windows-soc
+  service: powershell
+detection:
+  selection_ps4104:
+    event.code: '4104'
+    event.original|contains:
+      - 'FromBase64String'
+      - 'DownloadString'
+      - 'DownloadFile'
+      - 'Net.WebClient'
+      - 'Invoke-Expression'
+      - 'IEX '
+      - 'IEX('
+      - 'Invoke-Mimikatz'
+      - '-EncodedCommand'
+  selection_sysmon1_exe:
+    event.code: '1'
+    process.name:
+      - 'powershell.exe'
+      - 'pwsh.exe'
+  selection_sysmon1_cmd:
+    process.command_line|contains:
+      - '-enc'
+      - '-EncodedCommand'
+      - 'DownloadString'
+      - 'DownloadFile'
+      - 'Net.WebClient'
+      - 'FromBase64String'
+      - 'Invoke-Expression'
+      - 'IEX '
+      - '-w hidden'
+      - '-WindowStyle Hidden'
+  condition: selection_ps4104 or (selection_sysmon1_exe and selection_sysmon1_cmd)
+mitre:
+  tactic:
+    id:
+      - TA0002
+    name:
+      - Execution
+  technique:
+    id:
+      - T1059.001
+    name:
+      - PowerShell

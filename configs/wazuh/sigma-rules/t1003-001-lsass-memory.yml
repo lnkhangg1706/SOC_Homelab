@@ -1,0 +1,29 @@
+id: 7a1d5e11-3c4b-4d8a-9f03-100300100003
+enabled: true
+status: experimental
+level: critical
+metadata:
+  title: SOC Lab - LSASS Process Memory Access (T1003.001)
+  description: Detects process access targeting lsass.exe via Sysmon Event ID 10 while excluding Windows Defender MsMpEng.exe.
+  author: SOC Home Lab
+logsource:
+  product: windows-soc
+  service: sysmon
+detection:
+  selection_lsass_access:
+    event.code: '10'
+    event.original|contains: 'lsass.exe'
+  filter_defender:
+    event.original|contains: 'MsMpEng.exe'
+  condition: selection_lsass_access and not filter_defender
+mitre:
+  tactic:
+    id:
+      - TA0006
+    name:
+      - Credential Access
+  technique:
+    id:
+      - T1003.001
+    name:
+      - LSASS Memory

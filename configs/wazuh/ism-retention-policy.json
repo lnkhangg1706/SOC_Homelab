@@ -1,0 +1,46 @@
+{
+  "policy": {
+    "description": "Wazuh 5.0.0 Data Stream 21-day retention policy (1d rollover + 20d post-rollover delete)",
+    "default_state": "hot",
+    "states": [
+      {
+        "name": "hot",
+        "actions": [
+          {
+            "rollover": {
+              "min_index_age": "1d",
+              "min_primary_shard_size": "20gb",
+              "min_doc_count": 200000000,
+              "copy_alias": false
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "state_name": "delete",
+            "conditions": {
+              "min_rollover_age": "20d"
+            }
+          }
+        ]
+      },
+      {
+        "name": "delete",
+        "actions": [
+          {
+            "delete": {}
+          }
+        ],
+        "transitions": []
+      }
+    ],
+    "ism_template": [
+      {
+        "index_patterns": [
+          "wazuh-events-v5-*"
+        ],
+        "priority": 200
+      }
+    ]
+  }
+}
