@@ -149,7 +149,7 @@
 	<filter>
 		<rule>
 			<id></id>
-			<tracker>1797969405</tracker>
+			<tracker>1798282967</tracker>
 			<type>pass</type>
 			<interface>lan</interface>
 			<ipprotocol>inet</ipprotocol>
@@ -169,49 +169,15 @@
 			</source>
 			<destination>
 				<address>192.168.100.10</address>
-				<port>1514</port>
+				<port>1517</port>
 			</destination>
-			<descr><![CDATA[Allow Wazuh Agent Events]]></descr>
-			<created>
-				<time>1797969405</time>
-				<username><![CDATA[admin@192.168.100.2 (Local Database)]]></username>
-			</created>
+			<descr><![CDATA[Allow Wazuh Agent]]></descr>
 			<updated>
-				<time>1797969413</time>
-				<username><![CDATA[admin@192.168.100.2 (Local Database)]]></username>
-			</updated>
-		</rule>
-		<rule>
-			<id></id>
-			<tracker>1797969448</tracker>
-			<type>pass</type>
-			<interface>lan</interface>
-			<ipprotocol>inet</ipprotocol>
-			<tag></tag>
-			<tagged></tagged>
-			<max></max>
-			<max-src-nodes></max-src-nodes>
-			<max-src-conn></max-src-conn>
-			<max-src-states></max-src-states>
-			<statetimeout></statetimeout>
-			<statepolicy></statepolicy>
-			<statetype><![CDATA[keep state]]></statetype>
-			<os></os>
-			<protocol>tcp</protocol>
-			<source>
-				<network>lan</network>
-			</source>
-			<destination>
-				<address>192.168.100.10</address>
-				<port>1515</port>
-			</destination>
-			<descr><![CDATA[Allow Wazuh Agent Enrollment]]></descr>
-			<updated>
-				<time>1797969448</time>
+				<time>1798282967</time>
 				<username><![CDATA[admin@192.168.100.2 (Local Database)]]></username>
 			</updated>
 			<created>
-				<time>1797969448</time>
+				<time>1798282967</time>
 				<username><![CDATA[admin@192.168.100.2 (Local Database)]]></username>
 			</created>
 		</rule>
@@ -508,8 +474,8 @@
 	<vlans></vlans>
 	<qinqs></qinqs>
 	<revision>
-		<time>1797969744</time>
-		<description><![CDATA[admin@192.168.100.2 (Local Database): Changed system logging options.]]></description>
+		<time>1798282967</time>
+		<description><![CDATA[admin@192.168.100.2 (Local Database): Firewall: Rules - saved/edited a firewall rule.]]></description>
 		<username><![CDATA[admin@192.168.100.2 (Local Database)]]></username>
 	</revision>
 	<gateways>
