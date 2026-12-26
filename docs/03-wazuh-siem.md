@@ -255,7 +255,11 @@ sudo apt-mark hold wazuh-agent
 
 <!-- ẢNH CẦN CHỤP: Cả 3 Agent (AD-Server, Win11-Endpoint, Wazuh-SIEM) ở trạng thái Active trên Agents management → Summary (assets/images/03-wazuh/03-wazuh-agents-active.png) -->
 
-   - Mở Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-* và nhập từ khóa tìm kiếm filterlog trên thanh truy vấn DQL để xác nhận nhật ký chặn/cho phép từ tường lửa pfSense (192.168.100.1) đã được thu thập thành công.
+   - Mở Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-unclassified* và nhập truy vấn lọc theo đường dẫn tệp trên thanh DQL để xác nhận nhật ký chặn/cho phép từ tường lửa pfSense (192.168.100.1) đã được thu thập thành công (lưu ý trên luồng unclassified, trường event.original chỉ lưu hiển thị chứ không đánh chỉ mục tìm toàn văn theo từ khóa filterlog):
+
+```text
+wazuh.protocol.location : "/var/log/pfsense.log"
+```
 
 <!-- ẢNH CẦN CHỤP: Nhật ký tường lửa pfSense filterlog hiển thị trên Explore → Discover của Wazuh Dashboard (assets/images/03-wazuh/03-wazuh-pfsense-syslog-discover.png) -->
 
