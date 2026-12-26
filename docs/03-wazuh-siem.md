@@ -215,26 +215,34 @@ sudo systemctl restart rsyslog
 sudo ss -ulpn | grep ':514 '
 ```
 
-### Bước 6: Cài đặt Wazuh Agent Nội bộ trên Wazuh-SIEM để Đọc /var/log/pfsense.log
+### Bước 6: Cài đặt Wazuh Agent Nội bộ trên Wazuh-SIEM & Cấu hình Đọc /var/log/pfsense.log qua Dashboard
 
-1. Trên Wazuh Dashboard, vào Menu (☰) → Agents management → Summary → nhấn Deploy new agent: chọn Linux (DEB amd64), Server address là 192.168.100.10, Agent name là Wazuh-SIEM và sao chép chuỗi khóa WAZUH_ENROLLMENT_TOKEN.
-2. Trên cửa sổ dòng lệnh của Wazuh-SIEM, đảm bảo kho gói chính thức nhánh 5.x sẵn sàng, cài đặt wazuh-agent (thay xxxx... bằng chuỗi Enrollment Token vừa lấy) và khóa cứng phiên bản gói bằng apt-mark hold:
+1. Trên Wazuh Dashboard, vào Menu (☰) → Agents management → Summary → nhấn Deploy new agent: chọn Linux (DEB amd64), nhập Server address 192.168.100.10, nhấn Generate new token, đặt Agent name là Wazuh-SIEM và sao chép lệnh cài đặt (hoặc chuỗi WAZUH_ENROLLMENT_TOKEN).
+2. Trên cửa sổ dòng lệnh của Wazuh-SIEM, cài đặt gói wazuh-agent (có thể chạy trực tiếp lệnh sinh trên Dashboard hoặc khối lệnh kho gói 5.x bên dưới, thay xxxx... bằng token thực tế), bật dịch vụ và khóa cứng phiên bản gói bằng apt-mark hold:
 
 ```bash
 curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | sudo gpg --dearmor -o /usr/share/keyrings/wazuh.gpg --yes
 echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/production/5.x/apt/ stable main" | sudo tee /etc/apt/sources.list.d/wazuh.list > /dev/null
 sudo apt-get update
 sudo WAZUH_ENROLLMENT_TOKEN='xxxx...' WAZUH_AGENT_NAME='Wazuh-SIEM' apt-get install -y wazuh-agent
+sudo systemctl enable --now wazuh-agent
 sudo apt-mark hold wazuh-agent
 ```
 
-3. Bổ sung cấu hình đọc tệp /var/log/pfsense.log ở định dạng syslog vào tệp /var/ossec/etc/ossec.conf của Agent nội bộ rồi kích hoạt dịch vụ:
+3. Cấu hình đọc tệp /var/log/pfsense.log tập trung trực tiếp trên Wazuh Dashboard (không cần sửa thủ công /var/ossec/etc/ossec.conf):
+   - Vào Menu (☰) → Agents management → Groups → nhấn Add new group → nhập tên nhóm pfsense-syslog → nhấn Save new group.
+   - Mở nhóm pfsense-syslog → chuyển sang tab Files → nhấn Edit group configuration (biểu tượng bút chì bên cạnh agent.conf) và dán khối XML bên dưới → nhấn Save:
 
-```bash
-sudo sed -i '/<\/ossec_config>/i \  <localfile>\n    <log_format>syslog</log_format>\n    <location>/var/log/pfsense.log</location>\n  </localfile>' /var/ossec/etc/ossec.conf
-sudo systemctl enable --now wazuh-agent
-sudo systemctl restart wazuh-agent
+```xml
+<agent_config os="Linux">
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/pfsense.log</location>
+  </localfile>
+</agent_config>
 ```
+
+   - Chuyển sang tab Agents → nhấn Manage agents → chọn máy Wazuh-SIEM → nhấn Apply changes (Agent sẽ tự đồng bộ cấu hình và tự khởi động lại).
 
 4. Kiểm tra kết quả trên giao diện Wazuh Dashboard:
    - Mở Menu (☰) → Agents management → Summary: xác nhận cả 3 Agent (AD-Server, Win11-Endpoint, Wazuh-SIEM) đều hiển thị trạng thái Active.
