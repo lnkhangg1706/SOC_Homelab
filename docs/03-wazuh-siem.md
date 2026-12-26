@@ -89,21 +89,19 @@ sudo sed -i '/stream-events-policy:/,/custom:/ s/custom: false/custom: true/' /e
    - Bước chọn hệ điều hành: chọn Windows (MSI 64-bit).
    - Mục Server address: nhập 192.168.100.10, giữ nguyên cổng mặc định 1517 (HTTPS/TCP) và path prefix /wazuh-manager/.
    - Mục Enrollment token: nhấn Generate new token (giữ mặc định phần Advanced options, không cần chỉnh thêm).
-   - Mục Agent name: nhập AD-Server (lặp lại quy trình tương tự để tạo token riêng cho Win11-Endpoint). Dashboard sẽ hiển thị sẵn lệnh PowerShell kèm chuỗi WAZUH_ENROLLMENT_TOKEN thực tế để sao chép chạy trực tiếp, hoặc sao chép riêng chuỗi token thay vào vị trí CHANGE_ME trong lệnh mẫu bên dưới.
-2. Trên máy ảo AD-Server (192.168.10.10), mở Windows PowerShell (Run as Administrator) và chạy lệnh tải bộ cài Wazuh Agent 5.0.0 kèm Enrollment Token vừa tạo (thay CHANGE_ME bằng token thực tế):
+   - Mục Agent name: nhập AD-Server (lặp lại quy trình tương tự để tạo token riêng cho Win11-Endpoint). Dashboard sẽ hiển thị sẵn lệnh PowerShell kèm chuỗi WAZUH_ENROLLMENT_TOKEN thực tế để sao chép chạy trực tiếp, hoặc sao chép chuỗi token thay vào vị trí xxxx... trong lệnh mẫu bên dưới.
+2. Trên máy ảo AD-Server (192.168.10.10), mở Windows PowerShell (Run as Administrator) và chạy lệnh tải bộ cài Wazuh Agent 5.0.0 kèm Enrollment Token đã chọn nút Show để xem (thay xxxx... bằng token thực tế):
 
 ```powershell
-Invoke-WebRequest -Uri "https://packages.wazuh.com/production/5.x/windows/wazuh-agent-5.0.0.msi" -OutFile "$env:TEMP\wazuh-agent-5.0.0.msi"
-Start-Process -FilePath "msiexec.exe" -ArgumentList '/i', "$env:TEMP\wazuh-agent-5.0.0.msi", '/q', 'WAZUH_ENROLLMENT_TOKEN="CHANGE_ME"', 'WAZUH_AGENT_NAME="AD-Server"' -Wait
-Start-Service -Name WazuhSvc
+Invoke-WebRequest -Uri https://packages.wazuh.com/production/5.x/windows/wazuh-agent-5.0.0.msi -OutFile $env:tmp\wazuh-agent-5.0.0.msi; msiexec.exe /i $env:tmp\wazuh-agent-5.0.0.msi /q WAZUH_ENROLLMENT_TOKEN='xxxx...' WAZUH_AGENT_NAME='AD-Server' | Out-Null; if ($LASTEXITCODE -ne 0) { Write-Error "The installation failed with exit code $LASTEXITCODE." }
+NET START Wazuh
 ```
 
-3. Trên máy ảo Win11-Endpoint (192.168.10.20), mở Windows PowerShell (Run as Administrator) và thực hiện tương tự với tên Win11-Endpoint (thay CHANGE_ME bằng chuỗi Enrollment Token lấy từ Dashboard):
+3. Trên máy ảo Win11-Endpoint (192.168.10.20), mở Windows PowerShell (Run as Administrator) và thực hiện tương tự với tên Win11-Endpoint (thay xxxx... bằng chuỗi Enrollment Token lấy từ Dashboard):
 
 ```powershell
-Invoke-WebRequest -Uri "https://packages.wazuh.com/production/5.x/windows/wazuh-agent-5.0.0.msi" -OutFile "$env:TEMP\wazuh-agent-5.0.0.msi"
-Start-Process -FilePath "msiexec.exe" -ArgumentList '/i', "$env:TEMP\wazuh-agent-5.0.0.msi", '/q', 'WAZUH_ENROLLMENT_TOKEN="CHANGE_ME"', 'WAZUH_AGENT_NAME="Win11-Endpoint"' -Wait
-Start-Service -Name WazuhSvc
+Invoke-WebRequest -Uri https://packages.wazuh.com/production/5.x/windows/wazuh-agent-5.0.0.msi -OutFile $env:tmp\wazuh-agent-5.0.0.msi; msiexec.exe /i $env:tmp\wazuh-agent-5.0.0.msi /q WAZUH_ENROLLMENT_TOKEN='xxxx...' WAZUH_AGENT_NAME='Win11-Endpoint' | Out-Null; if ($LASTEXITCODE -ne 0) { Write-Error "The installation failed with exit code $LASTEXITCODE." }
+NET START Wazuh
 ```
 
 ### Bước 4: Cấu hình Thu thập Kênh Log Mở rộng, FIM & Registry Run/RunOnce
