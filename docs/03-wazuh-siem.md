@@ -74,8 +74,8 @@ sudo sed -i '/stream-events-policy:/,/custom:/ s/custom: false/custom: true/' /e
    - Nhấn vào chính sách stream-events-policy → chọn Edit → chọn JSON editor.
    - Mở tệp [configs/wazuh/ism-retention-policy.json](../configs/wazuh/ism-retention-policy.json), sao chép phần cấu hình trạng thái hot (rollover min_index_age: 1d, chuyển tiếp sang delete với min_rollover_age: 20d) và trạng thái delete cập nhật vào nội dung policy → nhấn Update.
 3. Áp dụng ngay cho các chỉ mục nền hiện hữu:
-   - Chuyển sang mục Managed Indices (bên dưới Index Management).
-   - Tích chọn toàn bộ các chỉ mục .ds-wazuh-events-v5-* đang hiển thị → nhấn Change policy (hoặc UpdateVersion / Apply policy), chọn stream-events-policy và giữ trạng thái hiện tại → nhấn Apply.
+   - Chuyển sang mục Policy managed indexes (ở cột menu bên trái, ngay dưới State management policies).
+   - Tích chọn toàn bộ các chỉ mục .ds-wazuh-events-v5-* đang hiển thị → nhấn Change policy, chọn stream-events-policy và giữ trạng thái hiện tại → nhấn Change.
 
 <!-- ẢNH CẦN CHỤP: Chính sách ISM stream-events-policy hiển thị chu kỳ 1d rollover + 20d delete (tổng 21 ngày) trên Wazuh Dashboard (assets/images/03-wazuh/03-wazuh-ism-policy-21d.png) -->
 
