@@ -40,7 +40,7 @@ rm -f ./wazuh-install-5.0.0.sh
 ```bash
 sudo sed -i 's/^-Xms.*/-Xms2g/; s/^-Xmx.*/-Xmx2g/' /etc/wazuh-indexer/jvm.options
 sudo systemctl restart wazuh-indexer
-grep -E '^-Xm[sx]' /etc/wazuh-indexer/jvm.options
+sudo grep -E '^-Xm[sx]' /etc/wazuh-indexer/jvm.options
 ```
 
 4. Khóa cứng phiên bản 3 gói nền tảng bằng apt-mark hold để ngăn lệnh cập nhật hệ điều hành tự động nâng cấp lệch phiên bản giữa các thành phần, sau đó kiểm tra trạng thái hoạt động:
