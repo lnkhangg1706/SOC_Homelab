@@ -12,10 +12,12 @@ logsource:
 detection:
   selection_lsass_access:
     event.code: '10'
-    event.original|contains: 'lsass.exe'
-  filter_defender:
-    event.original|contains: 'MsMpEng.exe'
-  condition: selection_lsass_access and not filter_defender
+    message|contains: 'lsass.exe'
+  filter_defender_proc:
+    process.executable|contains: 'MsMpEng.exe'
+  filter_defender_msg:
+    message|contains: 'MsMpEng.exe'
+  condition: selection_lsass_access and not filter_defender_proc and not filter_defender_msg
 mitre:
   tactic:
     id:

@@ -13,12 +13,14 @@ detection:
   selection_kerberoast:
     event.code: '4769'
     wazuh.agent.name: 'AD-Server'
-    event.original|contains: '0x17'
+    message|contains: '0x17'
   filter_krbtgt:
     service.name: 'krbtgt'
+  filter_krbtgt_msg:
+    message|contains: 'krbtgt'
   filter_machine_spn:
     service.name|endswith: '$'
-  condition: selection_kerberoast and not filter_krbtgt and not filter_machine_spn
+  condition: selection_kerberoast and not filter_krbtgt and not filter_krbtgt_msg and not filter_machine_spn
 mitre:
   tactic:
     id:

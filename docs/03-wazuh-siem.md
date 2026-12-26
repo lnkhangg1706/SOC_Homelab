@@ -18,9 +18,10 @@
 
 ### Bước 1: Cài đặt Wazuh 5.0.0 All-in-One, Tối ưu JVM Heap & Khóa phiên bản gói
 
-1. Đăng nhập SSH hoặc mở cửa sổ dòng lệnh của máy ảo Wazuh-SIEM (192.168.100.10) bằng tài khoản quản trị Ubuntu, tải trình cài đặt chính thức của Wazuh 5.0.0 và thực thi cài đặt chế độ All-in-One:
+1. Đăng nhập SSH hoặc mở cửa sổ dòng lệnh của máy ảo Wazuh-SIEM (192.168.100.10) bằng tài khoản quản trị Ubuntu, đồng bộ múi giờ hệ thống về Asia/Ho_Chi_Minh (UTC+7) để khớp thời gian với pfSense và các máy Windows, sau đó tải trình cài đặt chính thức của Wazuh 5.0.0 và thực thi chế độ All-in-One:
 
 ```bash
+sudo timedatectl set-timezone Asia/Ho_Chi_Minh
 curl -sO https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-5.0.0.sh
 sudo bash ./wazuh-install-5.0.0.sh -a
 ```
@@ -74,7 +75,7 @@ sudo sed -i '/stream-events-policy:/,/custom:/ s/custom: false/custom: true/' /e
    - Nhấn vào chính sách stream-events-policy → chọn Edit → chọn JSON editor.
    - Mở tệp [configs/wazuh/ism-retention-policy.json](../configs/wazuh/ism-retention-policy.json), sao chép toàn bộ policy trong tệp và thay thế toàn bộ policy gốc → nhấn Update.
 3. Áp dụng ngay cho các chỉ mục nền hiện hữu:
-   - Chuyển sang mục Policy managed indexes, nhấn nút Change policy ở góc trên bên phải:
+   - Chuyển sang mục Policy managed indexes (bật công tắc Show data stream indexes ở bên phải ô tìm kiếm nếu muốn quan sát danh sách chỉ mục), sau đó nhấn nút Change policy ở góc trên bên phải:
      - Ô Managed indices: nhập .ds-wazuh-events-v5-* rồi nhấn Enter để tạo thẻ wildcard (không áp dụng cho các chỉ mục khác như findings, metrics hay raw-events).
      - Ô State filters: để trống.
      - Mục New policy: chọn stream-events-policy và giữ tùy chọn Keep indices in their current state after the policy takes effect → nhấn Change.
@@ -161,7 +162,11 @@ Thay vì mở Notepad chỉnh tay tệp ossec.conf trên từng máy Windows, ta
 
 3. Kiểm tra đồng bộ cấu hình và luồng dữ liệu trên Wazuh Dashboard:
    - Vào Menu (☰) → Agents management → Summary: chờ khoảng 1 phút để xác nhận cả AD-Server và Win11-Endpoint ở trạng thái Active và hiển thị đúng nhóm đã gán.
-   - Vào Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-system-activity để xác nhận các sự kiện Windows Security, Sysmon và PowerShell từ cả hai máy đang đổ về thời gian thực.
+   - Vào Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-system-activity*, bấm dấu + thêm các cột wazuh.agent.name, event.code, process.command_line ở danh sách trường bên trái và lọc thử trên thanh DQL để xác nhận các sự kiện Sysmon, PowerShell 4104 và Windows Security từ cả hai máy đang đổ về thời gian thực:
+
+```text
+event.code : ("1" or "4104" or "4624" or "4688")
+```
 
 <!-- ẢNH CẦN CHỤP: Các sự kiện Sysmon và Windows Event từ AD-Server và Win11-Endpoint hiển thị trên Explore → Discover (assets/images/03-wazuh/03-wazuh-windows-events-discover.png) -->
 
@@ -171,10 +176,9 @@ Do Wazuh Manager 5.0.0 đã gỡ bỏ hoàn toàn cơ chế lắng nghe Remote S
 
 ### Bước 5: Cấu hình rsyslog Chỉ Nhận UDP 514 từ pfSense (192.168.100.1)
 
-1. Trên máy chủ Wazuh-SIEM (192.168.100.10), đồng bộ múi giờ về Asia/Ho_Chi_Minh (UTC+7) để khớp thời gian với pfSense và các máy Windows, tạo sẵn tệp nhật ký /var/log/pfsense.log cấp quyền cho dịch vụ rsyslog (syslog:adm) và thiết lập xoay vòng tệp bằng logrotate để tránh đầy ổ cứng:
+1. Trên máy chủ Wazuh-SIEM (192.168.100.10), tạo sẵn tệp nhật ký /var/log/pfsense.log cấp quyền cho dịch vụ rsyslog (syslog:adm) và thiết lập xoay vòng tệp bằng logrotate để tránh đầy ổ cứng:
 
 ```bash
-sudo timedatectl set-timezone Asia/Ho_Chi_Minh
 sudo touch /var/log/pfsense.log
 sudo chown syslog:adm /var/log/pfsense.log
 sudo chmod 640 /var/log/pfsense.log
@@ -227,6 +231,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable wazuh-agent
 sudo systemctl start wazuh-agent
 sudo apt-mark hold wazuh-agent
+rm -f ./wazuh-agent_5.0.0_amd64.deb
 ```
 
 3. Cấu hình đọc tệp /var/log/pfsense.log tập trung trực tiếp trên Wazuh Dashboard (không cần sửa thủ công /var/ossec/etc/ossec.conf):

@@ -12,7 +12,7 @@ logsource:
 detection:
   selection_ps4104:
     event.code: '4104'
-    event.original|contains:
+    message|contains:
       - 'FromBase64String'
       - 'DownloadString'
       - 'DownloadFile'

@@ -89,7 +89,7 @@ Toàn bộ kịch bản kiểm thử sử dụng Atomic Red Team chính thức v
 | SIEM OS VM | Wazuh-SIEM | Ubuntu Server 24.04.5 LTS (Noble Numbat) | Ubuntu Server 24.04.5 LTS (Kernel 6.8.0-163-generic) | Đã cài Base OS (Phần 1) |
 | SIEM Platform | Wazuh Manager / Indexer / Dashboard / Agent | Wazuh 5.0.0 (5.x) | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
 | Endpoint Telemetry | Sysinternals Sysmon64 + SwiftOnSecurity/sysmon-config | Sysmon64 | Sysmon64 + SwiftOnSecurity schema 4.50 (commit 1836897f, merged Event ID 10 lsass.exe) | Đã kiểm chứng (Phần 2) |
-| Adversary Emulation | Invoke-AtomicRedTeam + atomics | Repository chính thức Red Canary | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
+| Adversary Emulation | Invoke-AtomicRedTeam + atomics | Bộ công cụ chính thức Red Canary | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
 
 ## 7. Bảng MITRE Coverage
 
@@ -113,5 +113,5 @@ Toàn bộ kịch bản kiểm thử sử dụng Atomic Red Team chính thức v
 ## 9. Lưu ý học tập & Giấy phép
 
 - Phạm vi sử dụng: Toàn bộ kiến trúc, tệp cấu hình mẫu và kịch bản kiểm thử trong dự án này được xây dựng chỉ dành riêng cho mục đích học tập, nghiên cứu phòng thủ (Blue Team / SOC L1) trong môi trường Lab cô lập.
-- Cảnh báo vận hành thực tế (Production Warning): Không sao chép nguyên trạng các cấu hình thử nghiệm phục vụ Lab (như thư mục loại trừ Windows Defender C:\AtomicRedTeam, chứng chỉ tự ký, mật khẩu mẫu CHANGE_ME, hoặc luật phát hiện chưa qua giai đoạn đo lường nhiễu thực tế của doanh nghiệp) áp dụng trực tiếp lên hệ thống Production.
+- Cảnh báo vận hành thực tế (Production Warning): Không sao chép nguyên trạng các cấu hình thử nghiệm phục vụ Lab (như thư mục loại trừ Windows Defender C:\AtomicRedTeam, chứng chỉ tự ký hoặc luật phát hiện chưa qua giai đoạn đo lường nhiễu thực tế của doanh nghiệp) áp dụng trực tiếp lên hệ thống Production.
 - Giấy phép: Dự án được phát hành dưới giấy phép [MIT License](LICENSE). Xem lịch sử cập nhật chi tiết tại [CHANGELOG.md](CHANGELOG.md).
