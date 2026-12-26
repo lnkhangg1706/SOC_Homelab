@@ -205,7 +205,7 @@ module(load="imudp")
 
 ruleset(name="pfsense_udp") {
     if ($fromhost-ip == "192.168.100.1") then {
-        action(type="omfile" file="/var/log/pfsense.log")
+        action(type="omfile" file="/var/log/pfsense.log" template="RSYSLOG_TraditionalFileFormat")
     }
     stop
 }
@@ -244,7 +244,13 @@ sudo apt-mark hold wazuh-agent
 
    - Chuyển sang tab Agents → nhấn Manage agents → chọn máy Wazuh-SIEM → nhấn Apply changes (Agent sẽ tự đồng bộ cấu hình và tự khởi động lại).
 
-4. Kiểm tra kết quả trên giao diện Wazuh Dashboard:
+4. Bật lưu trữ sự kiện chưa phân loại (Index unclassified events) cho log pfSense filterlog trên Wazuh Dashboard:
+   - Mặc định Wazuh 5.0.0 tự động loại bỏ các dòng nhật ký chưa có bộ giải mã Integration tích hợp sẵn (như pfSense filterlog). Để thu nhận đầy đủ vào luồng wazuh-events-v5-unclassified:
+   - Mở Menu (☰) → Ruleset management → Overview.
+   - Đảm bảo bộ chọn Space ở góc trên là Standard → nhấn Space actions → chọn Edit.
+   - Bật công tắc Index unclassified events → nhấn Save.
+
+5. Kiểm tra kết quả trên giao diện Wazuh Dashboard:
    - Mở Menu (☰) → Agents management → Summary: xác nhận cả 3 Agent (AD-Server, Win11-Endpoint, Wazuh-SIEM) đều hiển thị trạng thái Active.
 
 <!-- ẢNH CẦN CHỤP: Cả 3 Agent (AD-Server, Win11-Endpoint, Wazuh-SIEM) ở trạng thái Active trên Agents management → Summary (assets/images/03-wazuh/03-wazuh-agents-active.png) -->
