@@ -91,7 +91,9 @@ setspn -L svc_sql
      - Chuột phải vào tên miền gốc soc.local → chọn Link an Existing GPO... → chọn SOC-Audit → nhấn OK, sau đó tại tab Linked Group Policy Objects của soc.local đưa SOC-Audit lên vị trí Link Order 1.
      - Chuột phải vào OU Domain Controllers → chọn Link an Existing GPO... → chọn SOC-Audit → nhấn OK, sau đó tại tab Linked Group Policy Objects của Domain Controllers đưa SOC-Audit lên vị trí Link Order 1 (đứng trên Default Domain Controllers Policy).
 
-![Gắn GPO SOC-Audit với thứ tự ưu tiên Link Order 1](../assets/images/02-ad-endpoint/02-ad-gpo-link-order.png)
+![Gắn GPO SOC-Audit với thứ tự ưu tiên Link Order 1 trên soc.local](../assets/images/02-ad-endpoint/02-ad-gpo-link-order-domain.png)
+
+![Gắn GPO SOC-Audit với thứ tự ưu tiên Link Order 1 trên Domain Controllers](../assets/images/02-ad-endpoint/02-ad-gpo-link-order.png)
 
 2. Chuột phải vào GPO SOC-Audit → chọn Edit... để mở trình chỉnh sửa theo đúng trình tự sau (bật Security Options trước, sau đó mới cấu hình Advanced Audit Policy để GPMC ghi đầy đủ Client-Side Extension GUID của Audit Policy vào Active Directory):
    - Bắt buộc ưu tiên Subcategory Audit:
