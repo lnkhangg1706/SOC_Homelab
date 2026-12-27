@@ -276,19 +276,19 @@ Trong Wazuh 5.0.0, module Vulnerability Detection đã được bật mặc đ�
 
 1. Kiểm tra giám sát toàn vẹn tệp tin và Registry (FIM):
    - Trên Wazuh Dashboard, mở Menu (☰) → Endpoint security → File Integrity Monitoring.
-   - Chọn Agent Win11-Endpoint (hoặc AD-Server) → chuyển sang tab Inventory để xác nhận hệ thống đã lập chỉ mục giám sát cho C:\Users\Public, C:\Windows\Temp, C:\Windows\Tasks cùng các nhánh Registry Run và RunOnce.
+   - Chọn Agent Win11-Endpoint (hoặc AD-Server) → chuyển sang tab Inventory lọc path để xác nhận lập chỉ mục cho C:\Users\Public, C:\Windows\Temp, C:\Windows\Tasks cùng các nhánh Registry Run và RunOnce.
 
 <!-- ẢNH CẦN CHỤP: Giao diện File Integrity Monitoring hiển thị Inventory các thư mục và khóa Registry Run/RunOnce (assets/images/03-wazuh/03-wazuh-fim-inventory.png) -->
 
 2. Kiểm tra phát hiện lỗ hổng phần mềm và hệ điều hành (Vulnerability Detection):
    - Mở Menu (☰) → Threat intelligence → Vulnerability Detection.
-   - Lần lượt lọc theo Agent AD-Server và Win11-Endpoint để kiểm tra bảng tổng hợp mức độ nghiêm trọng (Critical, High, Medium, Low) và danh sách mã CVE được phát hiện trên từng máy.
+   - Lọc theo Agent AD-Server (hoặc Win11-Endpoint) để kiểm tra bảng tổng hợp mức độ nghiêm trọng (Critical, High, Medium, Low) và danh sách mã CVE được phát hiện trên từng máy.
 
 <!-- ẢNH CẦN CHỤP: Giao diện Threat intelligence → Vulnerability Detection hiển thị danh mục lỗ hổng trên Agent Windows (assets/images/03-wazuh/03-wazuh-vulnerability-detection.png) -->
 
 3. Kiểm tra đánh giá tuân thủ cấu hình an toàn (CIS SCA):
    - Mở Menu (☰) → Endpoint security → Configuration Assessment.
-   - Chọn AD-Server để xem báo cáo CIS Microsoft Windows Server 2022 Benchmark, sau đó chọn Win11-Endpoint để xem báo cáo CIS Microsoft Windows 11 Enterprise Benchmark (tỷ lệ Pass / Fail / Score).
+   - Chọn AD-Server để xem báo cáo CIS Microsoft Windows Server 2022 Benchmark, hoặc Win11-Endpoint để xem báo cáo CIS Microsoft Windows 11 Enterprise Benchmark (tỷ lệ Pass / Fail / Score).
 
 <!-- ẢNH CẦN CHỤP: Giao diện Endpoint security → Configuration Assessment hiển thị kết quả quét CIS Benchmark (assets/images/03-wazuh/03-wazuh-sca-benchmark.png) -->
 
@@ -311,11 +311,12 @@ Trên Wazuh 5.0.0, các luật phát hiện tùy chỉnh được xây dựng th
 
 1. Tạo Integration tùy chỉnh trong không gian Draft:
    - Trên Wazuh Dashboard, mở Menu (☰) → Ruleset management → Overview.
-   - Đảm bảo bộ chọn Space ở góc trên đang ở trạng thái Draft.
-   - Chuyển sang mục Integrations → nhấn Create:
-     - Title: nhập windows-soc (trùng khớp chính xác với giá trị logsource.product trong 6 tệp YAML).
+   - Bộ chọn Space chuyển về trạng thái Draft.
+   - Ở tab Integrations, nhấn nút Actions ở bên phải thanh tìm kiếm → chọn Create:
+     - Title: nhập windows-soc (trùng khớp với giá trị logsource.product trong 6 tệp YAML).
      - Category: chọn System Activity.
-     - Nhấn Save.
+     - Author: nhập SOC Home Lab (bắt buộc, 2–50 ký tự).
+     - Giữ bật công tắc Enabled → nhấn Create integration ở góc dưới bên phải.
 2. Nhập 6 tệp luật Sigma vào hệ thống:
    - Vào Menu (☰) → Ruleset management → Rules (trong không gian Draft).
    - Nhấn Actions → chọn Create để mở trình soạn thảo YAML.
