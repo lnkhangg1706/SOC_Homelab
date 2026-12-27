@@ -52,13 +52,13 @@ apt-mark showhold
 sudo systemctl is-active wazuh-indexer wazuh-manager wazuh-dashboard
 ```
 
-<!-- ẢNH CẦN CHỤP: Kết quả kiểm tra JVM Heap 2g, apt-mark showhold và 3 dịch vụ Wazuh 5.0.0 active trên Wazuh-SIEM (assets/images/03-wazuh/03-wazuh-install-complete.png) -->
+![Hoàn tất cài đặt Wazuh 5.0.0 All-in-One, cấu hình JVM Heap 2g và khóa gói apt-mark hold](../assets/images/03-wazuh/03-wazuh-install-complete.png)
 
 5. Đăng nhập giao diện Wazuh Dashboard từ Host PC:
    - Trên Host PC (192.168.100.2), mở trình duyệt truy cập https://192.168.100.10 (chấp nhận cảnh báo chứng chỉ tự ký nội bộ).
    - Đăng nhập bằng Username là admin và mật khẩu đã lưu ở mục trên để vào trang tổng quan Wazuh 5.0.0 Dashboard.
 
-<!-- ẢNH CẦN CHỤP: Giao diện trang chủ Wazuh 5.0.0 Dashboard đăng nhập thành công trên https://192.168.100.10 (assets/images/03-wazuh/03-wazuh-dashboard-home.png) -->
+![Giao diện trang chủ Wazuh 5.0.0 Dashboard sau khi đăng nhập](../assets/images/03-wazuh/03-wazuh-dashboard-home.png)
 
 ### Bước 2: Cấu hình Chính sách ISM Lưu trữ 21 ngày cho Data Streams wazuh-events-v5-*
 
@@ -74,13 +74,16 @@ sudo sed -i '/stream-events-policy:/,/custom:/ s/custom: false/custom: true/' /e
    - Mở Menu (☰) ở góc trên bên trái → chọn Indexer management → Index Management → chọn State management policies.
    - Nhấn vào chính sách stream-events-policy → chọn Edit → chọn JSON editor.
    - Mở tệp [configs/wazuh/ism-retention-policy.json](../configs/wazuh/ism-retention-policy.json), sao chép toàn bộ policy trong tệp và thay thế toàn bộ policy gốc → nhấn Update.
+
+![Chính sách ISM stream-events-policy lưu trữ 21 ngày trên Wazuh Dashboard](../assets/images/03-wazuh/03-wazuh-ism-policy-21d.png)
+
 3. Áp dụng ngay cho các chỉ mục nền hiện hữu:
    - Chuyển sang mục Policy managed indexes (bật công tắc Show data stream indexes ở bên phải ô tìm kiếm nếu muốn quan sát danh sách chỉ mục), sau đó nhấn nút Change policy ở góc trên bên phải:
      - Ô Managed indices: nhập .ds-wazuh-events-v5-* rồi nhấn Enter để tạo thẻ wildcard (không áp dụng cho các chỉ mục khác như findings, metrics hay raw-events).
      - Ô State filters: để trống.
      - Mục New policy: chọn stream-events-policy và giữ tùy chọn Keep indices in their current state after the policy takes effect → nhấn Change.
 
-<!-- ẢNH CẦN CHỤP: Chính sách ISM stream-events-policy hiển thị chu kỳ 1d rollover + 20d delete (tổng 21 ngày) trên Wazuh Dashboard (assets/images/03-wazuh/03-wazuh-ism-policy-21d.png) -->
+![Áp dụng chính sách stream-events-policy cho chỉ mục .ds-wazuh-events-v5-*](../assets/images/03-wazuh/03-wazuh-ism-apply-indices.png)
 
 ## Phần B: Triển khai Wazuh Agent 5.0.0 trên AD-Server & Win11-Endpoint
 
@@ -98,12 +101,16 @@ Invoke-WebRequest -Uri https://packages.wazuh.com/production/5.x/windows/wazuh-a
 NET START Wazuh
 ```
 
+![Dịch vụ Wazuh Agent 5.0.0 hoạt động trên AD-Server](../assets/images/03-wazuh/03-ad-server-agent-running.png)
+
 3. Trên máy ảo Win11-Endpoint (192.168.10.20), mở Windows PowerShell (Run as Administrator) và thực hiện tương tự với tên Win11-Endpoint (thay xxxx... bằng chuỗi Enrollment Token lấy từ Dashboard):
 
 ```powershell
 Invoke-WebRequest -Uri https://packages.wazuh.com/production/5.x/windows/wazuh-agent-5.0.0.msi -OutFile $env:tmp\wazuh-agent-5.0.0.msi; msiexec.exe /i $env:tmp\wazuh-agent-5.0.0.msi /q WAZUH_ENROLLMENT_TOKEN='xxxx...' WAZUH_AGENT_NAME='Win11-Endpoint' | Out-Null; if ($LASTEXITCODE -ne 0) { Write-Error "The installation failed with exit code $LASTEXITCODE." }
 NET START Wazuh
 ```
+
+![Cài đặt và khởi chạy dịch vụ Wazuh Agent 5.0.0 trên Win11-Endpoint](../assets/images/03-wazuh/03-win11-endpoint-agent-running.png)
 
 ### Bước 4: Cấu hình Tập trung Kênh Log Mở rộng, FIM & Registry Run/RunOnce qua Wazuh Dashboard
 
@@ -143,7 +150,11 @@ Thay vì mở Notepad chỉnh tay tệp ossec.conf trên từng máy Windows, ta
 </agent_config>
 ```
 
+![Cấu hình tập trung agent.conf của nhóm windows-endpoints](../assets/images/03-wazuh/03-wazuh-group-windows-endpoints-conf.png)
+
    - Chuyển sang tab Agents của nhóm windows-endpoints → nhấn Manage agents → chọn cả hai máy AD-Server và Win11-Endpoint → nhấn Apply changes.
+
+![Gán AD-Server và Win11-Endpoint vào nhóm windows-endpoints](../assets/images/03-wazuh/03-wazuh-group-windows-endpoints-agents.png)
 
 2. Tạo nhóm cấu hình bổ sung riêng cho Domain Controller (ad-dc):
    - Quay lại Menu (☰) → Agents management → Groups → nhấn Add new group → nhập tên ad-dc → nhấn Save new group.
@@ -158,17 +169,24 @@ Thay vì mở Notepad chỉnh tay tệp ossec.conf trên từng máy Windows, ta
 </agent_config>
 ```
 
+![Cấu hình tập trung agent.conf thu thập kênh Directory Service của nhóm ad-dc](../assets/images/03-wazuh/03-wazuh-group-ad-dc-conf.png)
+
    - Chuyển sang tab Agents của nhóm ad-dc → nhấn Manage agents → chọn riêng máy AD-Server → nhấn Apply changes (Wazuh hỗ trợ một Agent thuộc nhiều nhóm cùng lúc và tự động gộp cấu hình).
+
+![Gán riêng AD-Server vào nhóm ad-dc](../assets/images/03-wazuh/03-wazuh-group-ad-dc-agents.png)
 
 3. Kiểm tra đồng bộ cấu hình và luồng dữ liệu trên Wazuh Dashboard:
    - Vào Menu (☰) → Agents management → Summary: chờ khoảng 1 phút để xác nhận cả AD-Server và Win11-Endpoint ở trạng thái Active và hiển thị đúng nhóm đã gán.
+
+![Hai máy Windows AD-Server và Win11-Endpoint ở trạng thái Active đúng nhóm đã gán](../assets/images/03-wazuh/03-wazuh-windows-agents-active.png)
+
    - Vào Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-system-activity*, bấm dấu + thêm các cột wazuh.agent.name, event.code, process.command_line ở danh sách trường bên trái và lọc thử trên thanh DQL để xác nhận các sự kiện Sysmon, PowerShell 4104 và Windows Security từ cả hai máy đang đổ về thời gian thực:
 
 ```text
 event.code : ("1" or "4104" or "4624" or "4688")
 ```
 
-<!-- ẢNH CẦN CHỤP: Các sự kiện Sysmon và Windows Event từ AD-Server và Win11-Endpoint hiển thị trên Explore → Discover (assets/images/03-wazuh/03-wazuh-windows-events-discover.png) -->
+![Nhật ký Sysmon, Windows Security và FIM từ máy Windows đổ về Explore → Discover](../assets/images/03-wazuh/03-wazuh-windows-events-discover.png)
 
 ## Phần C: Tiếp nhận Syslog Tường lửa pfSense (UDP 514) qua rsyslog & Local Agent
 
@@ -220,6 +238,8 @@ sudo systemctl restart rsyslog
 sudo ss -ulpn | grep ':514 '
 ```
 
+![Cấu hình rsyslog lắng nghe cổng UDP 514 trên địa chỉ 192.168.100.10](../assets/images/03-wazuh/03-wazuh-rsyslog-udp514.png)
+
 ### Bước 6: Cài đặt Wazuh Agent Nội bộ trên Wazuh-SIEM & Cấu hình Đọc /var/log/pfsense.log qua Dashboard
 
 1. Trên Wazuh Dashboard, vào Menu (☰) → Agents management → Summary → nhấn Deploy new agent: chọn Linux (DEB amd64), nhập Server address 192.168.100.10, nhấn Generate new token, đặt Agent name là Wazuh-SIEM và sao chép lệnh cài đặt (hoặc chuỗi WAZUH_ENROLLMENT_TOKEN).
@@ -234,6 +254,8 @@ sudo apt-mark hold wazuh-agent
 rm -f ./wazuh-agent_5.0.0_amd64.deb
 ```
 
+![Cài đặt và khóa phiên bản gói wazuh-agent nội bộ trên Wazuh-SIEM](../assets/images/03-wazuh/03-wazuh-local-agent-install.png)
+
 3. Cấu hình đọc tệp /var/log/pfsense.log tập trung trực tiếp trên Wazuh Dashboard (không cần sửa thủ công /var/ossec/etc/ossec.conf):
    - Vào Menu (☰) → Agents management → Groups → nhấn Add new group → nhập tên nhóm pfsense-syslog → nhấn Save new group.
    - Mở nhóm pfsense-syslog → chuyển sang tab Files → nhấn Edit group configuration (biểu tượng bút chì bên cạnh agent.conf) và dán khối XML bên dưới → nhấn Save:
@@ -247,7 +269,11 @@ rm -f ./wazuh-agent_5.0.0_amd64.deb
 </agent_config>
 ```
 
+![Cấu hình tập trung agent.conf đọc /var/log/pfsense.log của nhóm pfsense-syslog](../assets/images/03-wazuh/03-wazuh-group-pfsense-syslog-conf.png)
+
    - Chuyển sang tab Agents → nhấn Manage agents → chọn máy Wazuh-SIEM → nhấn Apply changes (Agent sẽ tự đồng bộ cấu hình và tự khởi động lại).
+
+![Gán máy chủ Wazuh-SIEM vào nhóm pfsense-syslog](../assets/images/03-wazuh/03-wazuh-group-pfsense-syslog-agents.png)
 
 4. Bật lưu trữ sự kiện chưa phân loại (Index unclassified events) cho log pfSense filterlog trên Wazuh Dashboard:
    - Mặc định Wazuh 5.0.0 tự động loại bỏ các dòng nhật ký chưa có bộ giải mã Integration tích hợp sẵn (như pfSense filterlog). Để thu nhận đầy đủ vào luồng wazuh-events-v5-unclassified:
@@ -255,18 +281,20 @@ rm -f ./wazuh-agent_5.0.0_amd64.deb
    - Đảm bảo bộ chọn Space ở góc trên là Standard → nhấn Space actions → chọn Edit.
    - Bật công tắc Index unclassified events → nhấn Save.
 
+![Bật tùy chọn Index unclassified events trên Space Standard](../assets/images/03-wazuh/03-wazuh-index-unclassified-events.png)
+
 5. Kiểm tra kết quả trên giao diện Wazuh Dashboard:
    - Mở Menu (☰) → Agents management → Summary: xác nhận cả 3 Agent (AD-Server, Win11-Endpoint, Wazuh-SIEM) đều hiển thị trạng thái Active.
 
-<!-- ẢNH CẦN CHỤP: Cả 3 Agent (AD-Server, Win11-Endpoint, Wazuh-SIEM) ở trạng thái Active trên Agents management → Summary (assets/images/03-wazuh/03-wazuh-agents-active.png) -->
+![Cả 3 Agent AD-Server, Win11-Endpoint và Wazuh-SIEM hoạt động ở trạng thái Active](../assets/images/03-wazuh/03-wazuh-agents-active.png)
 
-   - Mở Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-unclassified* và nhập truy vấn lọc theo đường dẫn tệp trên thanh DQL để xác nhận nhật ký chặn/cho phép từ tường lửa pfSense (192.168.100.1) đã được thu thập thành công (lưu ý trên luồng unclassified, trường event.original chỉ lưu hiển thị chứ không đánh chỉ mục tìm toàn văn theo từ khóa filterlog):
+   - Mở Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5* (hoặc wazuh-events-v5-unclassified*) và nhập truy vấn lọc theo đường dẫn tệp trên thanh DQL để xác nhận nhật ký chặn/cho phép từ tường lửa pfSense (192.168.100.1) đã được thu thập thành công (lưu ý trên luồng unclassified, trường event.original chỉ lưu hiển thị chứ không đánh chỉ mục tìm toàn văn theo từ khóa filterlog):
 
 ```text
 wazuh.protocol.location : "/var/log/pfsense.log"
 ```
 
-<!-- ẢNH CẦN CHỤP: Nhật ký tường lửa pfSense filterlog hiển thị trên Explore → Discover của Wazuh Dashboard (assets/images/03-wazuh/03-wazuh-pfsense-syslog-discover.png) -->
+![Nhật ký tường lửa pfSense filterlog hiển thị trên Explore → Discover](../assets/images/03-wazuh/03-wazuh-pfsense-syslog-discover.png)
 
 ## Phần D: Xác minh FIM, Vulnerability Detection & CIS SCA trên Dashboard
 
@@ -278,19 +306,19 @@ Trong Wazuh 5.0.0, module Vulnerability Detection đã được bật mặc đ�
    - Trên Wazuh Dashboard, mở Menu (☰) → Endpoint security → File Integrity Monitoring.
    - Chọn Agent Win11-Endpoint (hoặc AD-Server) → chuyển sang tab Inventory lọc path để xác nhận lập chỉ mục cho C:\Users\Public, C:\Windows\Temp, C:\Windows\Tasks cùng các nhánh Registry Run và RunOnce.
 
-<!-- ẢNH CẦN CHỤP: Giao diện File Integrity Monitoring hiển thị Inventory các thư mục và khóa Registry Run/RunOnce (assets/images/03-wazuh/03-wazuh-fim-inventory.png) -->
+![Giao diện File Integrity Monitoring ghi nhận giám sát C:\Users\Public, C:\Windows\Tasks và C:\Windows\Temp](../assets/images/03-wazuh/03-wazuh-fim-inventory.png)
 
 2. Kiểm tra phát hiện lỗ hổng phần mềm và hệ điều hành (Vulnerability Detection):
    - Mở Menu (☰) → Threat intelligence → Vulnerability Detection.
    - Lọc theo Agent AD-Server (hoặc Win11-Endpoint) để kiểm tra bảng tổng hợp mức độ nghiêm trọng (Critical, High, Medium, Low) và danh sách mã CVE được phát hiện trên từng máy.
 
-<!-- ẢNH CẦN CHỤP: Giao diện Threat intelligence → Vulnerability Detection hiển thị danh mục lỗ hổng trên Agent Windows (assets/images/03-wazuh/03-wazuh-vulnerability-detection.png) -->
+![Giao diện Vulnerability Detection hiển thị danh mục lỗ hổng CVE trên AD-Server](../assets/images/03-wazuh/03-wazuh-vulnerability-detection.png)
 
 3. Kiểm tra đánh giá tuân thủ cấu hình an toàn (CIS SCA):
    - Mở Menu (☰) → Endpoint security → Configuration Assessment.
    - Chọn AD-Server để xem báo cáo CIS Microsoft Windows Server 2022 Benchmark, hoặc Win11-Endpoint để xem báo cáo CIS Microsoft Windows 11 Enterprise Benchmark (tỷ lệ Pass / Fail / Score).
 
-<!-- ẢNH CẦN CHỤP: Giao diện Endpoint security → Configuration Assessment hiển thị kết quả quét CIS Benchmark (assets/images/03-wazuh/03-wazuh-sca-benchmark.png) -->
+![Giao diện Configuration Assessment hiển thị kết quả quét CIS Microsoft Windows Server 2022 Benchmark v2.0.0](../assets/images/03-wazuh/03-wazuh-sca-benchmark.png)
 
 ## Phần E: Thiết lập 6 Custom Sigma Rules & Security Analytics Detector
 
@@ -315,26 +343,26 @@ Trên Wazuh 5.0.0, các luật phát hiện tùy chỉnh được xây dựng th
    - Ở tab Integrations, nhấn nút Actions ở bên phải thanh tìm kiếm → chọn Create:
      - Title: nhập windows-soc (trùng khớp với giá trị logsource.product trong 6 tệp YAML).
      - Category: chọn System Activity.
-     - Author: nhập SOC Home Lab (bắt buộc, 2–50 ký tự).
+     - Author: nhập SOC Home Lab.
      - Giữ bật công tắc Enabled → nhấn Create integration ở góc dưới bên phải.
 2. Nhập 6 tệp luật Sigma vào hệ thống:
    - Vào Menu (☰) → Ruleset management → Rules (trong không gian Draft).
-   - Nhấn Actions → chọn Create để mở trình soạn thảo YAML.
-   - Lần lượt mở từng tệp trong thư mục configs/wazuh/sigma-rules/ (t1059-001-powershell.yml, t1105-ingress-tool-transfer.yml, t1003-001-lsass-memory.yml, t1053-005-scheduled-task.yml, t1558-003-kerberoasting.yml, t1003-006-dcsync.yml), sao chép nguyên nội dung YAML dán vào khung soạn thảo và nhấn Save cho đến khi đủ cả 6 luật.
+   - Nhấn Actions → chọn Create, sau đó mở trình soạn thảo YAML.
+   - Chọn Integration: windows-soc, lần lượt mở từng tệp trong thư mục configs/wazuh/sigma-rules/ (t1059-001-powershell.yml, t1105-ingress-tool-transfer.yml, t1003-001-lsass-memory.yml, t1053-005-scheduled-task.yml, t1558-003-kerberoasting.yml, t1003-006-dcsync.yml), sao chép nguyên nội dung YAML dán vào khung soạn thảo và nhấn Save cho đến khi đủ cả 6 luật.
 3. Đưa bộ luật từ Draft lên không gian vận hành Custom:
    - Quay lại Menu (☰) → Ruleset management → Overview (đang ở Space: Draft).
    - Nhấn Space actions → chọn Promote to → chọn chuyển Integration windows-soc kèm 6 luật sang không gian Test và xác nhận.
    - Đổi bộ chọn Space ở góc trên sang Test → nhấn Space actions → chọn Promote to → chuyển tiếp lên không gian Custom và xác nhận.
    - Đổi bộ chọn Space sang Custom và mở tab Rules để kiểm tra cả 6 luật đã hiện diện đầy đủ ở trạng thái Enabled.
 
-<!-- ẢNH CẦN CHỤP: Danh sách 6 Custom Sigma Rules thuộc Integration windows-soc trong không gian Custom (assets/images/03-wazuh/03-wazuh-sigma-rules-custom.png) -->
+![Danh sách 6 Custom Sigma Rules thuộc Integration windows-soc ở trạng thái Enabled trong không gian Custom](../assets/images/03-wazuh/03-wazuh-sigma-rules-custom.png)
 
 4. Khởi tạo và kích hoạt Detector quét luồng sự kiện:
    - Mở Menu (☰) → Ruleset management → Detectors → nhấn Create detector:
      - Name: nhập windows-soc-detector.
      - Data source / Index pattern: chọn wazuh-events-v5-system-activity.
      - Space: chọn Custom → Integration: chọn windows-soc.
-     - Tích chọn toàn bộ 6 luật Sigma của dự án và bật trạng thái kích hoạt (Enabled), thiết lập chu kỳ quét 1 phút → nhấn Create / Save.
+     - Tích chọn toàn bộ 6 luật Sigma của dự án và bật trạng thái kích hoạt (Enabled), thiết lập chu kỳ quét 1 phút → nhấn Create.
    - Kiểm tra danh sách tại Ruleset management → Detectors để xác nhận windows-soc-detector đang ở trạng thái Active (mọi cảnh báo phát hiện khi chạy giả lập tấn công ở Phần 4 sẽ tự động ghi vào luồng wazuh-findings-v5-system-activity và hiển thị trực quan tại Menu (☰) → Threat intelligence → Threat Hunting).
 
-<!-- ẢNH CẦN CHỤP: Detector windows-soc-detector gắn với wazuh-events-v5-system-activity ở trạng thái Active (assets/images/03-wazuh/03-wazuh-detector-active.png) -->
+![Detector windows-soc-detector gắn với wazuh-events-v5-system-activity kích hoạt đủ 6 luật phát hiện](../assets/images/03-wazuh/03-wazuh-detector-active.png)

@@ -12,12 +12,12 @@ Mọi thay đổi đáng chú ý của dự án SOC Home Lab đều được ghi
   - Cập nhật sơ đồ kiến trúc (assets/soc-architecture.drawio, assets/soc-architecture.svg) và tài liệu (docs/01-pfsense-network.md, README.md) theo kiến trúc Wazuh 5.0.0 (cổng Agent HTTPS/TCP 1517, tiếp nhận Syslog UDP 514 qua rsyslog + Wazuh Agent nội bộ, Data Streams wazuh-events-v5-* và Security Analytics Sigma Detectors).
 
 ### Added
-- Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules (tài liệu & cấu hình triển khai):
-  - Soạn tài liệu triển khai trực quan docs/03-wazuh-siem.md cho Wazuh 5.0.0 All-in-One (đồng bộ múi giờ Asia/Ho_Chi_Minh, tối ưu JVM Heap 2g trên VM 8 GB RAM và khóa phiên bản bằng apt-mark hold).
-  - Tạo chính sách vòng đời dữ liệu configs/wazuh/ism-retention-policy.json theo cấu trúc stream-events-policy lưu trữ 21 ngày (1d rollover + 20d delete) cho Data Streams wazuh-events-v5-*.
-  - Triển khai cấu hình tập trung qua Agent Groups trên Wazuh Dashboard (nhóm windows-endpoints và ad-dc cho Windows Agent kết nối TCP 1517, thu thập Sysmon, PowerShell, Windows Defender, Directory Service trên DC, FIM và Registry Run/RunOnce không trùng kênh Security; tham chiếu tại configs/wazuh/ossec-sanitized.conf).
-  - Thiết lập configs/wazuh/rsyslog-pfsense.conf tiếp nhận Syslog UDP 514 định dạng BSD truyền thống chỉ từ 192.168.100.1, đọc qua nhóm pfsense-syslog trên Local Agent và bật Index unclassified events đưa vào luồng wazuh-events-v5-unclassified.
-  - Xây dựng bộ 6 Custom Sigma Rules chuẩn Wazuh 5.0 WCS tại configs/wazuh/sigma-rules/ (T1059.001, T1105, T1003.001 loại trừ MsMpEng.exe, T1053.005, T1558.003 trên AD-Server và T1003.006 với 3 Replication GUIDs) gắn với Security Analytics Detector.
+- Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules:
+  - Triển khai Wazuh 5.0.0 All-in-One trên Wazuh-SIEM (192.168.100.10), đồng bộ múi giờ Asia/Ho_Chi_Minh, tối ưu JVM Heap 2g trên VM 8 GB RAM và khóa cứng phiên bản gói bằng apt-mark hold.
+  - Cấu hình và áp dụng chính sách vòng đời dữ liệu configs/wazuh/ism-retention-policy.json (stream-events-policy) lưu trữ 21 ngày (1d rollover + 20d delete) cho các chỉ mục nền .ds-wazuh-events-v5-*.
+  - Cài đặt Wazuh Agent 5.0.0 kết nối cổng 1517/TCP cho AD-Server và Win11-Endpoint, quản lý cấu hình tập trung qua Agent Groups (windows-endpoints và ad-dc) thu thập Sysmon, PowerShell, Windows Defender, Directory Service trên DC, FIM thời gian thực và Registry Run/RunOnce không trùng kênh Security (tham chiếu tại configs/wazuh/ossec-sanitized.conf).
+  - Triển khai configs/wazuh/rsyslog-pfsense.conf tiếp nhận Syslog UDP 514 định dạng BSD truyền thống chỉ từ 192.168.100.1, đọc qua nhóm pfsense-syslog trên Local Agent và bật Index unclassified events đưa vào luồng wazuh-events-v5-unclassified.
+  - Xác minh FIM Inventory, Vulnerability Detection, CIS SCA và kích hoạt bộ 6 Custom Sigma Rules chuẩn Wazuh 5.0 WCS tại configs/wazuh/sigma-rules/ gắn với Detector windows-soc-detector, hoàn thiện tài liệu docs/03-wazuh-siem.md kèm 24 ảnh chụp thực tế.
 - Phần 2 — Active Directory, GPO Audit, Windows 11 Endpoint, Sysmon & SACL DCSync:
   - Nâng cấp AD-Server (192.168.10.10) lên Domain Controller cho miền soc.local, cấu hình DNS Forwarder (8.8.8.8), đồng bộ NTP (pool.ntp.org), tạo tài khoản user01 và svc_sql (gắn SPN MSSQLSvc/ad-server.soc.local:1433).
   - Thiết lập và xuất bản sao lưu GPO SOC-Audit tại configs/ad-endpoint/gpo-soc-audit/ (bật Force Audit Subcategory, 12 mục Advanced Audit Policy, Process Creation CommandLine, PowerShell Module & Script Block Logging 4103/4104) và cấu hình Auditing Entry cho DCSync trên soc.local.

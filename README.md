@@ -1,6 +1,6 @@
 # SOC Home Lab — Môi trường Thực hành SOC L1 (pfSense, Active Directory, Wazuh 5.0.0 & Atomic Red Team)
 
-> Trạng thái dự án hiện tại: Đã hoàn tất Phần 1 (mạng 3 vùng VMware, Base OS 4 VM, pfSense CE 2.9.2) và Phần 2 (Active Directory soc.local, GPO SOC-Audit, Win11-Endpoint Join Domain, Sysmon64 trên cả 2 máy Windows). Các hạng mục Phần 3 (Wazuh 5.0.0 SIEM) và Phần 4 (6 kịch bản Atomic Red Team) hiện ở trạng thái [CHƯA KIỂM CHỨNG].
+> Trạng thái dự án hiện tại: Đã hoàn tất Phần 1 (mạng 3 vùng VMware, Base OS 4 VM, pfSense CE 2.9.2), Phần 2 (Active Directory soc.local, GPO SOC-Audit, Win11-Endpoint Join Domain, Sysmon64 trên cả 2 máy Windows) và Phần 3 (Wazuh 5.0.0 SIEM, ISM Retention 21 ngày, 3 Agents Active, rsyslog pfSense và 6 Sigma Rules + Detector). Hạng mục Phần 4 (6 kịch bản kiểm thử End-to-End bằng Atomic Red Team) hiện ở trạng thái [CHƯA KIỂM CHỨNG].
 
 ## 1. Giới thiệu mô hình
 
@@ -62,7 +62,7 @@ Các tài liệu hướng dẫn triển khai chi tiết được xây dựng và
 
 1. Phần 1 — Hạ tầng mạng VMware, Base OS 4 VM & pfSense CE 2.9.2: [docs/01-pfsense-network.md](docs/01-pfsense-network.md) — Đã triển khai & kiểm chứng
 2. Phần 2 — Active Directory (soc.local), GPO Audit, Endpoint, Sysmon & SACL DCSync: [docs/02-ad-windows-endpoint.md](docs/02-ad-windows-endpoint.md) — Đã triển khai & kiểm chứng
-3. Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules: [docs/03-wazuh-siem.md](docs/03-wazuh-siem.md) — [CHƯA KIỂM CHỨNG]
+3. Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules: [docs/03-wazuh-siem.md](docs/03-wazuh-siem.md) — Đã triển khai & kiểm chứng
 
 ## 5. Kiểm thử & Test Cases
 
@@ -84,10 +84,10 @@ Toàn bộ kịch bản kiểm thử sử dụng Atomic Red Team chính thức v
 |---|---|---|---|---|
 | Host Hypervisor | VMware Workstation (Host 32 GB RAM) | VMware Workstation | 26.0.1 build-25688693 (Host RAM: 31.84 GB) | Đã kiểm tra trên Host |
 | Firewall VM | pfSense | pfSense CE 2.9.2 (AMD64) | pfSense CE 2.9.2-RELEASE (amd64, FreeBSD 16.0-CURRENT) | Đã kiểm chứng (Phần 1) |
-| Domain Controller VM | AD-Server | Windows Server 2022 Standard Evaluation (Desktop Experience) | Windows Server 2022 Standard Eval (DC soc.local) | Đã kiểm chứng (Phần 2) |
-| Endpoint VM | Win11-Endpoint | Windows 11 IoT Enterprise LTSC Evaluation (26100) | Windows 11 IoT Enterprise LTSC Eval (Build 26100.ge_release.240331-1435, Domain Joined) | Đã kiểm chứng (Phần 2) |
-| SIEM OS VM | Wazuh-SIEM | Ubuntu Server 24.04.5 LTS (Noble Numbat) | Ubuntu Server 24.04.5 LTS (Kernel 6.8.0-163-generic) | Đã cài Base OS (Phần 1) |
-| SIEM Platform | Wazuh Manager / Indexer / Dashboard / Agent | Wazuh 5.0.0 (5.x) | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
+| Domain Controller VM | AD-Server | Windows Server 2022 Standard Evaluation (Desktop Experience) | Windows Server 2022 Standard Eval (Build 10.0.20348.587, DC soc.local) | Đã kiểm chứng (Phần 2 & 3) |
+| Endpoint VM | Win11-Endpoint | Windows 11 IoT Enterprise LTSC Evaluation (26100) | Windows 11 IoT Enterprise LTSC 2024 Eval (Build 10.0.26100.1742, Domain Joined) | Đã kiểm chứng (Phần 2 & 3) |
+| SIEM OS VM | Wazuh-SIEM | Ubuntu Server 24.04.5 LTS (Noble Numbat) | Ubuntu Server 24.04.5 LTS (Kernel 6.8.0-163-generic) | Đã kiểm chứng (Phần 1 & 3) |
+| SIEM Platform | Wazuh Manager / Indexer / Dashboard / Agent | Wazuh 5.0.0 (5.x) | Wazuh v5.0.0 (wazuh-manager, wazuh-indexer, wazuh-dashboard, wazuh-agent 5.0.0-1) | Đã kiểm chứng (Phần 3) |
 | Endpoint Telemetry | Sysinternals Sysmon64 + SwiftOnSecurity/sysmon-config | Sysmon64 | Sysmon64 + SwiftOnSecurity schema 4.50 (commit 1836897f, merged Event ID 10 lsass.exe) | Đã kiểm chứng (Phần 2) |
 | Adversary Emulation | Invoke-AtomicRedTeam + atomics | Bộ công cụ chính thức Red Canary | [CHƯA KIỂM CHỨNG] | [CHƯA KIỂM CHỨNG] |
 
