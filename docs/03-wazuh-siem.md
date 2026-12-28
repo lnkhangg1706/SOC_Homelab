@@ -359,7 +359,7 @@ Trên Wazuh 5.0.0, các luật phát hiện tùy chỉnh được xây dựng th
    - Đổi bộ chọn Space ở góc trên sang Test → nhấn Space actions → chọn Promote to → chuyển tiếp lên không gian Custom và xác nhận.
    - Đổi bộ chọn Space sang Custom và mở tab Rules để kiểm tra cả 7 luật đã hiện diện đầy đủ ở trạng thái Enabled.
 
-![Danh sách Custom Sigma Rules thuộc Integration windows-soc ở trạng thái Enabled trong không gian Custom](../assets/images/03-wazuh/03-wazuh-sigma-rules-custom.png)
+![Danh sách 7 Custom Sigma Rules thuộc Integration windows-soc ở trạng thái Enabled trong không gian Custom](../assets/images/03-wazuh/03-wazuh-sigma-rules-custom.png)
 
 4. Khởi tạo và kích hoạt Detector quét luồng sự kiện:
    - Mở Menu (☰) → Ruleset management → Detectors → nhấn Create detector:
