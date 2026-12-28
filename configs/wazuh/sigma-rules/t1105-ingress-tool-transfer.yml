@@ -4,7 +4,7 @@ status: experimental
 level: high
 metadata:
   title: SOC Lab - Ingress Tool Transfer via Windows Utilities (T1105)
-  description: Detects remote file download activity across Sysmon ProcessCreate (1), NetworkConnect (3), and FileCreate (11).
+  description: Detects remote file download activity across Sysmon ProcessCreate (1), NetworkConnect (3), and FileCreate (11) while avoiding benign PowerShell user-temp noise.
   author: SOC Home Lab
 logsource:
   product: windows-soc
@@ -16,30 +16,47 @@ detection:
       - 'urlcache'
       - 'bitsadmin'
       - 'Start-BitsTransfer'
+      - 'start-bitstransfer'
       - 'Invoke-WebRequest'
+      - 'invoke-webrequest'
+      - 'iwr '
+      - 'IWR '
+      - 'wget '
       - 'DownloadFile'
+      - 'downloadfile'
       - 'curl.exe '
+      - 'curl '
   selection_sysmon3:
     event.code: '3'
     process.name:
       - 'certutil.exe'
-      - 'bitsadmin.exe'
+      - 'CERTUTIL.EXE'
       - 'mshta.exe'
-  selection_sysmon11:
+      - 'MSHTA.EXE'
+  selection_sysmon11_lolbins:
     event.code: '11'
     process.name:
       - 'certutil.exe'
-      - 'bitsadmin.exe'
+      - 'CERTUTIL.EXE'
       - 'curl.exe'
-      - 'powershell.exe'
-      - 'pwsh.exe'
+      - 'CURL.EXE'
     file.path|contains:
       - '\Users\Public\'
       - '\Windows\Temp\'
       - '\AppData\Local\Temp\'
+  selection_sysmon11_ps_staging:
+    event.code: '11'
+    process.name:
+      - 'powershell.exe'
+      - 'POWERSHELL.EXE'
+      - 'pwsh.exe'
+      - 'PWSH.EXE'
+    file.path|contains:
+      - '\Users\Public\'
+      - '\Windows\Temp\'
   filter_ps_policy_test:
     file.path|contains: '__PSScriptPolicyTest_'
-  condition: (selection_sysmon1 or selection_sysmon3 or selection_sysmon11) and not filter_ps_policy_test
+  condition: (selection_sysmon1 or selection_sysmon3 or selection_sysmon11_lolbins or selection_sysmon11_ps_staging) and not filter_ps_policy_test
 mitre:
   tactic:
     id:

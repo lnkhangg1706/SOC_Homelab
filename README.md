@@ -1,6 +1,6 @@
 # SOC Home Lab — Môi trường Thực hành SOC L1 (pfSense, Active Directory, Wazuh 5.0.0 & Atomic Red Team)
 
-> Trạng thái dự án hiện tại: Đã hoàn tất Phần 1 (mạng 3 vùng VMware, Base OS 4 VM, pfSense CE 2.9.2), Phần 2 (Active Directory soc.local, GPO SOC-Audit, Win11-Endpoint Join Domain, Sysmon64 trên cả 2 máy Windows) và Phần 3 (Wazuh 5.0.0 SIEM, ISM Retention 21 ngày, 3 Agents Active, rsyslog pfSense và 6 Sigma Rules + Detector). Hạng mục Phần 4 (6 kịch bản kiểm thử End-to-End bằng Atomic Red Team) hiện ở trạng thái [CHƯA KIỂM CHỨNG].
+> Trạng thái dự án hiện tại: Đã hoàn tất Phần 1 (mạng 3 vùng VMware, Base OS 4 VM, pfSense CE 2.9.2), Phần 2 (Active Directory soc.local, GPO SOC-Audit, Win11-Endpoint Join Domain, Sysmon64 trên cả 2 máy Windows) và Phần 3 (Wazuh 5.0.0 SIEM, ISM Retention 21 ngày, 3 Agents Active, rsyslog pfSense và 7 Sigma Rules + Detector phủ 6 kỹ thuật MITRE ATT&CK). Hạng mục Phần 4 (6 kịch bản kiểm thử End-to-End bằng Atomic Red Team) hiện ở trạng thái [CHƯA KIỂM CHỨNG].
 
 ## 1. Giới thiệu mô hình
 
@@ -16,7 +16,7 @@ SOC Home Lab là dự án xây dựng môi trường Security Operations Center 
 - Ảo hóa & Phân tách mạng: VMware Workstation (VMnet8 NAT, VMnet1 Host-Only, LAN Segment Endpoint).
 - Firewall & Segmentation: pfSense CE 2.9.2.
 - Identity & Endpoint Telemetry: Active Directory Domain Services (soc.local), Windows Advanced Audit Policy (SOC-Audit), PowerShell Script Block/Module Logging, Sysinternals Sysmon64 (SwiftOnSecurity/sysmon-config), Directory Service Replication SACL.
-- SIEM / XDR: Wazuh 5.0.0 (Log Collection, rsyslog + Local Agent, FIM, Registry Monitoring, Vulnerability Detection, CIS SCA, OpenSearch ISM Retention 21 ngày cho Data Streams wazuh-events-v5-*, Security Analytics Detectors & 6 Sigma Rules).
+- SIEM / XDR: Wazuh 5.0.0 (Log Collection, rsyslog + Local Agent, FIM, Registry Monitoring, Vulnerability Detection, CIS SCA, OpenSearch ISM Retention 21 ngày cho Data Streams wazuh-events-v5-*, Security Analytics Detectors & 7 Sigma Rules).
 - Adversary Emulation: Invoke-AtomicRedTeam chính thức (không triển khai SOAR, không dùng máy Kali rời, không dùng script tấn công tự viết).
 
 ## 2. Kiến trúc & Sơ đồ hoạt động
@@ -27,7 +27,7 @@ SOC Home Lab là dự án xây dựng môi trường Security Operations Center 
 1. Win11-Endpoint (192.168.10.20) thu thập Windows Event Log (Security), Sysmon (Microsoft-Windows-Sysmon/Operational), PowerShell (Microsoft-Windows-PowerShell/Operational), Windows Defender, File Integrity Monitoring (FIM) và Registry Monitoring, gửi qua tường lửa pfSense tới Wazuh-SIEM (192.168.100.10) qua cổng hợp nhất HTTPS/TCP 1517 (dùng cho cả đăng ký Enrollment Token và gửi sự kiện).
 2. AD-Server (192.168.10.10) thu thập nhật ký Security (bao gồm Kerberos 4769, Directory Service Access 4662), Directory Service, Sysmon, PowerShell, Windows Defender, FIM và Registry, gửi tới Wazuh-SIEM (192.168.100.10) qua TCP 1517.
 3. pfSense (192.168.100.1) đẩy nhật ký Firewall Events (filterlog) từ interface SOC sang dịch vụ rsyslog trên Wazuh-SIEM (192.168.100.10) qua giao thức Syslog UDP 514, sau đó Wazuh Agent nội bộ trên máy chủ đọc tệp log chuyển vào Wazuh Manager.
-4. Wazuh Manager chuẩn hóa sự kiện theo Wazuh Common Schema (WCS) và ghi trực tiếp vào các Data Stream wazuh-events-v5-* trên Wazuh Indexer (kèm chính sách ISM tự động xoay vòng và xóa dữ liệu sau 21 ngày); hệ thống Security Analytics Detectors đối chiếu với 6 Sigma Rules để sinh cảnh báo vào wazuh-findings-v5-*.
+4. Wazuh Manager chuẩn hóa sự kiện theo Wazuh Common Schema (WCS) và ghi trực tiếp vào các Data Stream wazuh-events-v5-* trên Wazuh Indexer (kèm chính sách ISM tự động xoay vòng và xóa dữ liệu sau 21 ngày); hệ thống Security Analytics Detectors đối chiếu với 7 Sigma Rules để sinh cảnh báo vào wazuh-findings-v5-*.
 5. SOC Analyst sử dụng trình duyệt từ Host PC (192.168.100.2) truy cập Wazuh Dashboard qua https://192.168.100.10 (TCP 443) và quản trị WebGUI pfSense qua https://192.168.100.1 (TCP 443).
 
 ## 3. Quy hoạch hạ tầng & Mạng
@@ -62,7 +62,7 @@ Các tài liệu hướng dẫn triển khai chi tiết được xây dựng và
 
 1. Phần 1 — Hạ tầng mạng VMware, Base OS 4 VM & pfSense CE 2.9.2: [docs/01-pfsense-network.md](docs/01-pfsense-network.md) — Đã triển khai & kiểm chứng
 2. Phần 2 — Active Directory (soc.local), GPO Audit, Endpoint, Sysmon & SACL DCSync: [docs/02-ad-windows-endpoint.md](docs/02-ad-windows-endpoint.md) — Đã triển khai & kiểm chứng
-3. Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules: [docs/03-wazuh-siem.md](docs/03-wazuh-siem.md) — Đã triển khai & kiểm chứng
+3. Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 7 Sigma Rules: [docs/03-wazuh-siem.md](docs/03-wazuh-siem.md) — Đã triển khai & kiểm chứng
 
 ## 5. Kiểm thử & Test Cases
 
@@ -98,7 +98,7 @@ Toàn bộ kịch bản kiểm thử sử dụng Atomic Red Team chính thức v
 | T1059.001 | Command and Scripting Interpreter: PowerShell | PowerShell/Operational (4104) hoặc Sysmon (1) trên Win11-Endpoint | t1059-001-powershell.yml | [CHƯA KIỂM CHỨNG] |
 | T1105 | Ingress Tool Transfer | Sysmon (1, 3, 11) trên Win11-Endpoint | t1105-ingress-tool-transfer.yml | [CHƯA KIỂM CHỨNG] |
 | T1003.001 | OS Credential Dumping: LSASS Memory | Sysmon (10 — ProcessAccess vào lsass.exe) trên Win11-Endpoint | t1003-001-lsass-memory.yml | [CHƯA KIỂM CHỨNG] |
-| T1053.005 | Scheduled Task/Job: Scheduled Task | Security (4698) hoặc Sysmon (1) trên Win11-Endpoint | t1053-005-scheduled-task.yml | [CHƯA KIỂM CHỨNG] |
+| T1053.005 | Scheduled Task/Job: Scheduled Task | Security (4698) hoặc Sysmon (1) trên Win11-Endpoint | t1053-005-scheduled-task.yml, t1053-005-scheduled-task-sysmon.yml | [CHƯA KIỂM CHỨNG] |
 | T1558.003 | Steal or Forge Kerberos Tickets: Kerberoasting | Security (4769 trên AD-Server) | t1558-003-kerberoasting.yml | [CHƯA KIỂM CHỨNG] |
 | T1003.006 | OS Credential Dumping: DCSync | Security (4662 với Replication Extended Rights GUIDs trên AD-Server) | t1003-006-dcsync.yml | [CHƯA KIỂM CHỨNG] |
 

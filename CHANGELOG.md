@@ -6,7 +6,20 @@ Mọi thay đổi đáng chú ý của dự án SOC Home Lab đều được ghi
 
 ## [Unreleased]
 
+### Added
+- Bổ sung luật tách biệt configs/wazuh/sigma-rules/t1053-005-scheduled-task-sysmon.yml bắt hành vi tạo Scheduled Task qua tiến trình Sysmon Event ID 1 (nâng tổng bộ luật lên 7 Custom Sigma Rules phủ 6 kỹ thuật MITRE ATT&CK).
+- Bổ sung script kiểm tra tĩnh scripts/validate_rules.py (kiểm chứng cấu trúc YAML, UUID, trường WCS được đánh chỉ mục, modifier hợp lệ của Wazuh 5.0 và cú pháp XML/JSON cấu hình) kèm workflow CI .github/workflows/validate.yml.
+
 ### Changed
+- Mở rộng cấu hình FIM thời gian thực cho C:\Windows\System32\Tasks và giám sát Registry Run/RunOnce theo từng người dùng (HKEY_USERS\*) trong configs/wazuh/ossec-sanitized.conf và docs/03-wazuh-siem.md.
+- Tinh chỉnh độ chính xác và giảm cảnh báo giả cho bộ Sigma Rules trong configs/wazuh/sigma-rules/:
+  - t1003-001-lsass-memory.yml: siết điều kiện TargetImage lsass.exe kèm danh sách mã quyền GrantedAccess nhạy cảm và chỉ loại trừ đúng đường dẫn gốc của Windows Defender MsMpEng.exe.
+  - t1558-003-kerberoasting.yml: đối chiếu chính xác trường Ticket Encryption Type (0x17, 0x18) và Failure Code (0x0) trên Event ID 4769, tránh khớp nhầm chuỗi hex tự do.
+  - t1059-001-powershell.yml: tách khoảng trắng cho các cờ mã hóa (-e , -ec , -enc , -EncodedCommand ) kết hợp modifier windash tránh bắt nhầm tham số lành tính -Encoding, bổ sung biến thể |iex.
+  - t1053-005-scheduled-task.yml: tách riêng nhánh Windows Security Event ID 4698 và hạ mức cảnh báo xuống medium.
+  - t1003-006-dcsync.yml: thay bộ lọc loại trừ toàn bộ tài khoản máy ($) bằng loại trừ đích danh tài khoản máy của Domain Controller (AD-Server$) và SYSTEM.
+  - t1105-ingress-tool-transfer.yml: tách điều kiện tạo tệp của PowerShell khỏi thư mục tạm người dùng để tránh nhiễu khi nạp module cục bộ và bổ sung lệnh tắt curl, iwr.
+- Chuẩn hóa khuôn mẫu biên bản kiểm thử test-cases/_template.md theo kiến trúc Wazuh 5.0.0 Security Analytics (bổ sung hạng mục kiểm chứng mẫu lành tính Benign Check và luồng wazuh-findings-v5-*).
 - Đồng bộ kiến trúc Lab và tài liệu tường lửa sang Wazuh 5.0.0:
   - Cập nhật quy hoạch Firewall Rules tab LAN trên pfSense: bỏ 2 rule TCP 1514 và 1515, thay bằng 1 rule Pass TCP 1517 từ LAN subnets tới Wazuh-SIEM (192.168.100.10) đặt trên rule Block RFC1918.
   - Cập nhật sơ đồ kiến trúc (assets/soc-architecture.drawio, assets/soc-architecture.svg) và tài liệu (docs/01-pfsense-network.md, README.md) theo kiến trúc Wazuh 5.0.0 (cổng Agent HTTPS/TCP 1517, tiếp nhận Syslog UDP 514 qua rsyslog + Wazuh Agent nội bộ, Data Streams wazuh-events-v5-* và Security Analytics Sigma Detectors).

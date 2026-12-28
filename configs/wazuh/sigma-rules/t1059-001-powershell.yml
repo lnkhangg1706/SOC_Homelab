@@ -4,7 +4,7 @@ status: experimental
 level: high
 metadata:
   title: SOC Lab - Suspicious PowerShell Execution (T1059.001)
-  description: Detects suspicious PowerShell script blocks (Event ID 4104) or encoded/download PowerShell command lines (Sysmon Event ID 1).
+  description: Detects suspicious PowerShell script blocks (Event ID 4104) or encoded/download/hidden PowerShell command lines (Sysmon Event ID 1) without matching benign -Encoding flags.
   author: SOC Home Lab
 logsource:
   product: windows-soc
@@ -15,31 +15,64 @@ detection:
     message|contains:
       - 'FromBase64String'
       - 'DownloadString'
+      - 'downloadstring'
       - 'DownloadFile'
+      - 'downloadfile'
       - 'Net.WebClient'
       - 'Invoke-Expression'
+      - 'invoke-expression'
       - 'IEX '
       - 'IEX('
+      - 'iex '
+      - 'iex('
+      - '|iex'
+      - '|IEX'
+      - '| iex'
+      - '| IEX'
       - 'Invoke-Mimikatz'
-      - '-EncodedCommand'
+      - '-EncodedCommand '
+      - '-encodedcommand '
+      - '-enc '
+      - '-ec '
   selection_sysmon1_exe:
     event.code: '1'
     process.name:
       - 'powershell.exe'
+      - 'POWERSHELL.EXE'
       - 'pwsh.exe'
-  selection_sysmon1_cmd:
+      - 'PWSH.EXE'
+  selection_sysmon1_flags:
+    process.command_line|windash|contains:
+      - ' -e '
+      - ' -ec '
+      - ' -enc '
+      - ' -Enc '
+      - ' -ENC '
+      - ' -EncodedCommand '
+      - ' -encodedcommand '
+      - ' -w hidden'
+      - ' -W Hidden'
+      - ' -WindowStyle Hidden'
+      - ' -windowstyle hidden'
+  selection_sysmon1_keywords:
     process.command_line|contains:
-      - '-enc'
-      - '-EncodedCommand'
       - 'DownloadString'
+      - 'downloadstring'
       - 'DownloadFile'
+      - 'downloadfile'
       - 'Net.WebClient'
       - 'FromBase64String'
       - 'Invoke-Expression'
+      - 'invoke-expression'
       - 'IEX '
-      - '-w hidden'
-      - '-WindowStyle Hidden'
-  condition: selection_ps4104 or (selection_sysmon1_exe and selection_sysmon1_cmd)
+      - 'IEX('
+      - 'iex '
+      - 'iex('
+      - '|iex'
+      - '|IEX'
+      - '| iex'
+      - '| IEX'
+  condition: selection_ps4104 or (selection_sysmon1_exe and (selection_sysmon1_flags or selection_sysmon1_keywords))
 mitre:
   tactic:
     id:

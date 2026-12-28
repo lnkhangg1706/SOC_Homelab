@@ -4,23 +4,57 @@ status: experimental
 level: high
 metadata:
   title: SOC Lab - Kerberoasting RC4 Service Ticket Request on DC (T1558.003)
-  description: Detects Kerberos TGS ticket requests (Event ID 4769) using weak RC4 encryption (0x17) for service accounts on AD-Server.
+  description: Detects successful Kerberos TGS ticket requests (Event ID 4769) using weak RC4 encryption (0x17/0x18) for non-machine service accounts on AD-Server.
   author: SOC Home Lab
 logsource:
   product: windows-soc
   service: security
 detection:
-  selection_kerberoast:
+  selection_kerberoast_event:
     event.code: '4769'
     wazuh.agent.name: 'AD-Server'
-    message|contains: '0x17'
-  filter_krbtgt:
-    service.name: 'krbtgt'
+  selection_rc4_encryption:
+    message|contains:
+      - "Ticket Encryption Type:\t0x17"
+      - "Ticket Encryption Type:\t\t0x17"
+      - 'Ticket Encryption Type: 0x17'
+      - "Ticket Encryption Type:\t0x18"
+      - "Ticket Encryption Type:\t\t0x18"
+      - 'Ticket Encryption Type: 0x18'
+  selection_ticket_success:
+    message|contains:
+      - "Failure Code:\t0x0"
+      - "Failure Code:\t\t0x0"
+      - 'Failure Code: 0x0'
+  filter_krbtgt_svc:
+    service.name:
+      - 'krbtgt'
+      - 'KRBTGT'
   filter_krbtgt_msg:
-    message|contains: 'krbtgt'
+    message|contains:
+      - "Service Name:\tkrbtgt"
+      - "Service Name:\t\tkrbtgt"
+      - 'Service Name: krbtgt'
+      - "Service Name:\tKRBTGT"
+      - "Service Name:\t\tKRBTGT"
+      - 'Service Name: KRBTGT'
   filter_machine_spn:
     service.name|endswith: '$'
-  condition: selection_kerberoast and not filter_krbtgt and not filter_krbtgt_msg and not filter_machine_spn
+  filter_machine_spn_msg:
+    message|contains:
+      - "Service Name:\tAD-SERVER$"
+      - "Service Name:\t\tAD-SERVER$"
+      - 'Service Name: AD-SERVER$'
+      - "Service Name:\tAD-Server$"
+      - "Service Name:\t\tAD-Server$"
+      - 'Service Name: AD-Server$'
+      - "Service Name:\tWIN11-ENDPOINT$"
+      - "Service Name:\t\tWIN11-ENDPOINT$"
+      - 'Service Name: WIN11-ENDPOINT$'
+      - "Service Name:\tWin11-Endpoint$"
+      - "Service Name:\t\tWin11-Endpoint$"
+      - 'Service Name: Win11-Endpoint$'
+  condition: selection_kerberoast_event and selection_rc4_encryption and selection_ticket_success and not filter_krbtgt_svc and not filter_krbtgt_msg and not filter_machine_spn and not filter_machine_spn_msg
 mitre:
   tactic:
     id:

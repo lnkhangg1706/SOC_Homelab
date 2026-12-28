@@ -216,10 +216,11 @@ New-Item -ItemType Directory -Path C:\Sysmon -Force | Out-Null
 Set-Location C:\Sysmon
 Invoke-WebRequest -Uri "https://download.sysinternals.com/files/Sysmon.zip" -OutFile "C:\Sysmon\Sysmon.zip" -UseBasicParsing
 Expand-Archive -Path "C:\Sysmon\Sysmon.zip" -DestinationPath "C:\Sysmon" -Force
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml" -OutFile "C:\Sysmon\sysmonconfig-raw.xml" -UseBasicParsing
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/1836897f12fbd6a0a473665ef6abc34a6b497e31/sysmonconfig-export.xml" -OutFile "C:\Sysmon\sysmonconfig-raw.xml" -UseBasicParsing
 $raw = Get-Content -Path "C:\Sysmon\sysmonconfig-raw.xml" -Raw -Encoding UTF8
 $merged = $raw.Replace('<ProcessAccess onmatch="include">', "<ProcessAccess onmatch=`"include`">`r`n`t`t`t<TargetImage condition=`"is`">C:\Windows\system32\lsass.exe</TargetImage>")
 [System.IO.File]::WriteAllText("C:\Sysmon\sysmonconfig-export.xml", $merged, (New-Object System.Text.UTF8Encoding($false)))
+if (-not (Select-String -Path "C:\Sysmon\sysmonconfig-export.xml" -Pattern 'system32\\lsass\.exe</TargetImage>' -Quiet)) { throw "Thiếu điều kiện giám sát lsass.exe trong sysmonconfig-export.xml" }
 Remove-Item "C:\Sysmon\sysmonconfig-raw.xml" -Force
 .\Sysmon64.exe -accepteula -i C:\Sysmon\sysmonconfig-export.xml
 ```
@@ -243,7 +244,7 @@ auditpol /get /category:*
 ![Cập nhật GPO và kiểm tra trạng thái dịch vụ Sysmon64 trên Win11-Endpoint](../assets/images/02-ad-endpoint/02-win11-gpupdate-sysmon-status.png)
 
 2. Trên Win11-Endpoint (và AD-Server), nhấn Win + R → gõ eventvwr.msc để mở Event Viewer và kiểm tra trực quan 3 nguồn nhật ký đã sinh dữ liệu thực tế:
-   - Applications and Services Logs → Microsoft → Windows → Sysmon → Operational: chọn Filter Current Log... và lọc Event ID 1, 10 để xác nhận xuất hiện Event ID 1 (Process Create) và Event ID 10 (Process accessed nhắm vào C:\Windows\system32\lsass.exe từ các tiến trình hệ thống hợp lệ như MsMpEng.exe — nhiễu hệ thống tự nhiên sẽ được lọc loại trừ khi xây dựng rule 100103 ở Phần 3).
+   - Applications and Services Logs → Microsoft → Windows → Sysmon → Operational: chọn Filter Current Log... và lọc Event ID 1, 10 để xác nhận xuất hiện Event ID 1 (Process Create) và Event ID 10 (Process accessed nhắm vào C:\Windows\system32\lsass.exe từ các tiến trình hệ thống hợp lệ như MsMpEng.exe — nhiễu hệ thống tự nhiên sẽ được lọc loại trừ khi xây dựng luật Sigma t1003-001-lsass-memory.yml ở Phần 3).
 
 ![Event Viewer ghi nhận Sysmon Event ID 1 và Event ID 10 truy cập lsass.exe](../assets/images/02-ad-endpoint/02-win11-event-sysmon.png)
 

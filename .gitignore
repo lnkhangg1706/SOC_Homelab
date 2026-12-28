@@ -28,3 +28,6 @@ configs/wazuh/ossec-*.conf
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+__pycache__/
+*.py[cod]
