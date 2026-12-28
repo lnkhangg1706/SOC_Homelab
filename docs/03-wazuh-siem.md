@@ -369,4 +369,4 @@ Trên Wazuh 5.0.0, các luật phát hiện tùy chỉnh được xây dựng th
      - Tích chọn toàn bộ 7 luật Sigma của dự án và bật trạng thái kích hoạt (Enabled), thiết lập chu kỳ quét 1 phút → nhấn Create.
    - Kiểm tra danh sách tại Ruleset management → Detectors để xác nhận windows-soc-detector đang ở trạng thái Active (mọi cảnh báo phát hiện khi chạy giả lập tấn công ở Phần 4 sẽ tự động ghi vào luồng wazuh-findings-v5-system-activity và hiển thị trực quan tại Menu (☰) → Threat intelligence → Threat Hunting).
 
-![Detector windows-soc-detector gắn với wazuh-events-v5-system-activity kích hoạt bộ luật phát hiện](../assets/images/03-wazuh/03-wazuh-detector-active.png)
+![Detector windows-soc-detector gắn với wazuh-events-v5-system-activity kích hoạt đủ 7 luật phát hiện](../assets/images/03-wazuh/03-wazuh-detector-active.png)
