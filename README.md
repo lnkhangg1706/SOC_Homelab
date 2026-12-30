@@ -3,7 +3,7 @@
 Dự án xây dựng mô hình Security Operations Center (SOC Tier 1) cô lập trên VMware Workstation, tập trung thực hành từ phân vùng mạng, triển khai miền Active Directory, thu thập nhật ký tập trung trên Wazuh 5.0.0 (Space Standard), tiếp nhận cảnh báo (Alert Triage) cho đến truy vấn và phân tích log chuyên sâu (Log Analysis) theo khung MITRE ATT&CK.
 
 - **Tường lửa & Phân tách mạng**: VMware Workstation (26.0.1) & pfSense CE 2.9.2-RELEASE (WAN / LAN / SOC).
-- **Hạ tầng Miền & Endpoint Telemetry**: Windows Server 2022 (AD DS soc.local, GPO SOC-Audit, SACL DCSync), Windows 11 IoT Enterprise LTSC (26100.1742) & Sysmon64 (SwiftOnSecurity schema 4.50, tích hợp Event ID 10 lsass.exe).
+- **Hạ tầng Miền & Endpoint Telemetry**: Windows Server 2022 (AD DS, GPO, SACL DCSync), Windows 11 IoT Enterprise LTSC (26100.1742) & Sysmon64 (SwiftOnSecurity schema 4.50, tích hợp Event ID 10 lsass.exe).
 - **SIEM Platform**: Wazuh 5.0.0 All-in-One trên Ubuntu Server 24.04.5 LTS (Agent Groups, Wazuh Common Schema, Space Standard Ruleset, Threat Hunting & Explore Discover).
 - **Giả lập tấn công**: Bộ công cụ chính thức Red Canary Invoke-AtomicRedTeam.
 
