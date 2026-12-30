@@ -3,7 +3,7 @@
 ## Mục tiêu
 
 - Thiết lập 3 vùng mạng (WAN, LAN, SOC) trên VMware Workstation và dựng hệ điều hành nền (Base OS) cho 4 máy ảo.
-- Cấu hình pfSense CE 2.9.2 cấp Internet cho Lab, cô lập lưu lượng giữa vùng LAN và SOC (chỉ mở cổng TCP 1517 về Wazuh-SIEM), khóa trang quản trị WebGUI chỉ cho Host PC (192.168.100.2) và đẩy nhật ký tường lửa qua Remote Syslog (UDP 514).
+- Cấu hình pfSense CE 2.9.2 cấp Internet cho Lab, cô lập lưu lượng giữa vùng LAN và SOC (chỉ mở cổng TCP 1517 về Wazuh-SIEM), khóa trang quản trị WebGUI chỉ cho Host PC (192.168.100.2) và giám sát nhật ký tường lửa trực tiếp trên WebGUI pfSense.
 - Máy và IP liên quan:
   - Host PC: Card VMnet1 (192.168.100.2/24, để trống Default Gateway).
   - pfSense (pfSense CE 2.9.2): WAN nhận DHCP (VMnet8), LAN 192.168.10.1/24 (LAN Segment Endpoint), SOC 192.168.100.1/24 (VMnet1).
@@ -155,21 +155,9 @@
 
 ![Danh sách Firewall Rules trên interface LAN](../assets/images/01-pfsense/01-pfsense-lan-firewall-rules.png)
 
-### Bước 8: Bật Remote Syslog đẩy Firewall Events sang Wazuh-SIEM
-
-1. Trên WebGUI pfSense, vào Status → System Logs → Settings:
-   - Mục Log Message Format: giữ mặc định BSD (RFC 3164, default).
-   - Kéo xuống khung Remote Logging Options:
-     - Tích chọn Send log messages to remote syslog server.
-     - Source Address: chọn SOC.
-     - IP Protocol: IPv4.
-     - Remote log servers: nhập 192.168.100.10:514.
-     - Remote Syslog Contents: tích chọn Firewall Events.
-   - Nhấn Save.
-
 ## Phần C: Cấu hình Mạng Ubuntu, Kiểm tra Trực quan & Snapshot
 
-### Bước 9: Đặt IP tĩnh cho Wazuh-SIEM sau khi cài xong
+### Bước 8: Đặt IP tĩnh cho Wazuh-SIEM sau khi cài xong
 
 1. Sau khi đã mở rule cho vùng SOC trên pfSense, đăng nhập vào máy ảo Wazuh-SIEM và kiểm tra tên card mạng (ens33):
 
@@ -201,7 +189,7 @@ sudo netplan apply
 ip -br addr
 ```
 
-### Bước 10: Kiểm tra thông mạng, cô lập vùng & Xem Firewall Logs
+### Bước 9: Kiểm tra thông mạng, cô lập vùng & Xem Firewall Logs
 
 1. Kiểm tra hoạt động hợp lệ:
    - Trên Host PC: truy cập bình thường trang quản trị https://192.168.100.1.
@@ -232,7 +220,7 @@ curl -k --connect-timeout 3 https://192.168.100.1
 
 ![Nhật ký Firewall ghi nhận các dòng Block từ vùng LAN và SOC](../assets/images/01-pfsense/01-pfsense-firewall-block-logs.png)
 
-### Bước 11: Xuất Backup cấu hình & Chụp Snapshot 
+### Bước 10: Xuất Backup cấu hình & Chụp Snapshot 
 
 1. Trên WebGUI pfSense, vào Diagnostics → Backup & Restore: bỏ tích Backup SSH keys, nhấn Download configuration as XML.
 2. Tắt sạch (Powered Off) đồng bộ cả 4 máy ảo (pfSense, AD-Server, Win11-Endpoint, Wazuh-SIEM), sau đó vào VM → Snapshot → Take Snapshot... và chụp trên cả 4 máy.

@@ -18,7 +18,7 @@
 ## 3. Tiếp nhận Cảnh báo Mặc định (Alert Triage — Space Standard)
 
 - Kiểm tra cảnh báo sinh tự động trên Threat intelligence → Threat Hunting (wazuh-findings-v5-*).
-- Ghi nhận các cảnh báo liên quan từ bộ luật Standard mặc định (Windows Security, FIM, Registry...) hoặc xác định cần chủ động truy vấn săn tìm trên dữ liệu log gốc.
+- Ghi nhận các cảnh báo liên quan từ bộ luật Standard mặc định trên hệ thống hoặc xác định cần chủ động truy vấn săn tìm trên dữ liệu log gốc.
 
 ## 4. Truy vấn & Phân tích Log Chuyên sâu (Explore → Discover)
 

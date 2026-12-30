@@ -132,14 +132,7 @@
 		<logcompressiontype>none</logcompressiontype>
 		<format>rfc3164</format>
 		<rotatecount></rotatecount>
-		<remoteserver>192.168.100.10:514</remoteserver>
-		<remoteserver2></remoteserver2>
-		<remoteserver3></remoteserver3>
-		<sourceip>opt1</sourceip>
-		<ipproto>ipv4</ipproto>
-		<filter></filter>
 		<logconfigchanges>enabled</logconfigchanges>
-		<enable></enable>
 	</syslog>
 	<nat>
 		<outbound>

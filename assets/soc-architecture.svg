@@ -139,10 +139,6 @@
   <rect x="514" y="236" width="92" height="16" class="label-bg" />
   <text x="560" y="248" text-anchor="middle" class="label-text">WebGUI 443/TCP</text>
 
-  <polyline points="415,110 415,380 633,380" class="edge" marker-end="url(#arrow)" />
-  <rect x="478" y="371" width="88" height="16" class="label-bg" />
-  <text x="522" y="383" text-anchor="middle" class="label-text">Syslog 514/UDP</text>
-
   <polyline points="285,258 355,258 355,405 633,405" class="edge" marker-end="url(#arrow)" />
   <rect x="466" y="396" width="88" height="16" class="label-bg" />
   <text x="510" y="408" text-anchor="middle" class="label-text">Agent 1517/TCP</text>

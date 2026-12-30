@@ -7,14 +7,15 @@ Mọi thay đổi đáng chú ý của dự án SOC Home Lab đều được ghi
 ## [Unreleased]
 
 ### Removed
-- Loại bỏ bộ 7 Custom Sigma Rules tại configs/wazuh/sigma-rules/, Phần E (Bước 8 — Detector tùy chỉnh) trong docs/03-wazuh-siem.md cùng script kiểm tra rule scripts/validate_rules.py và workflow .github/workflows/validate.yml để tinh gọn dự án theo đúng trọng tâm vận hành Space Standard mặc định và phân tích log của SOC L1.
+- Rút gọn tối đa quy trình triển khai SIEM và tường lửa cho mục tiêu phân tích log SOC L1:
+  - Gỡ bỏ chuyển tiếp Remote Syslog UDP 514 từ pfSense sang Wazuh (giám sát nhật ký mạng trực tiếp trên WebGUI pfSense), xóa configs/wazuh/rsyslog-pfsense.conf và cập nhật sơ đồ kiến trúc (assets/soc-architecture.drawio, assets/soc-architecture.svg).
+  - Loại bỏ các cấu hình quản trị mở rộng không bắt buộc trong docs/03-wazuh-siem.md (chính sách xóa log configs/wazuh/ism-retention-policy.json, nhóm riêng ad-dc, khối FIM/Registry mở rộng và bước kiểm tra Vulnerability Detection / CIS SCA).
+- Loại bỏ bộ 7 Custom Sigma Rules tại configs/wazuh/sigma-rules/, Phần E (Bước 8 — Detector tùy chỉnh) trong docs/03-wazuh-siem.md cùng script kiểm tra rule scripts/validate_rules.py và workflow .github/workflows/validate.yml để vận hành thuần Space Standard mặc định.
 
 ### Changed
-- Mở rộng cấu hình FIM thời gian thực cho C:\Windows\System32\Tasks và giám sát Registry Run/RunOnce theo từng người dùng (HKEY_USERS\*) trong configs/wazuh/ossec-sanitized.conf và docs/03-wazuh-siem.md.
-- Cập nhật README.md, docs/02-ad-windows-endpoint.md, docs/03-wazuh-siem.md và viết lại khuôn mẫu test-cases/_template.md tập trung vào quy trình Alert Triage trên Space Standard, truy vấn DQL và phân tích chuyên sâu bản ghi log gốc (Wazuh Common Schema) cho vị trí SOC Tier 1.
-- Đồng bộ kiến trúc Lab và tài liệu tường lửa sang Wazuh 5.0.0:
-  - Cập nhật quy hoạch Firewall Rules tab LAN trên pfSense: bỏ 2 rule TCP 1514 và 1515, thay bằng 1 rule Pass TCP 1517 từ LAN subnets tới Wazuh-SIEM (192.168.100.10) đặt trên rule Block RFC1918.
-  - Cập nhật sơ đồ kiến trúc (assets/soc-architecture.drawio, assets/soc-architecture.svg) và tài liệu (docs/01-pfsense-network.md, README.md) theo kiến trúc Wazuh 5.0.0 (cổng Agent HTTPS/TCP 1517, tiếp nhận Syslog UDP 514 qua rsyslog + Wazuh Agent nội bộ và Data Streams wazuh-events-v5-*).
+- Tinh gọn docs/03-wazuh-siem.md xuống 3 bước cốt lõi (cài đặt Wazuh 5.0.0 All-in-One, cài đặt Agent 5.0.0 cho 2 máy Windows và thu thập tập trung Sysmon, PowerShell, Windows Defender qua 1 nhóm duy nhất windows-endpoints) và đồng bộ lại configs/wazuh/ossec-sanitized.conf cùng configs/pfsense/config-sanitized.xml.
+- Cập nhật README.md, docs/01-pfsense-network.md, docs/02-ad-windows-endpoint.md và khuôn mẫu test-cases/_template.md tập trung vào quy trình Alert Triage trên Space Standard, truy vấn DQL và phân tích chuyên sâu bản ghi log gốc (Wazuh Common Schema).
+- Đồng bộ kiến trúc Firewall Rules tab LAN trên pfSense sang Wazuh 5.0.0 (mở 1 rule Pass TCP 1517 từ LAN subnets tới Wazuh-SIEM 192.168.100.10 đặt trên rule Block RFC1918).
 
 ### Added
 - Phần 3 — Wazuh 5.0.0 SIEM, OpenSearch ISM, Agents, rsyslog & 6 Sigma Rules:

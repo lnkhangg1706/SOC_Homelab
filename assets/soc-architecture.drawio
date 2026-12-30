@@ -90,14 +90,6 @@
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="f-syslog" value="Syslog 514/UDP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.4;endArrow=classic;fontSize=10;exitX=0.327;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.167;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="pfsense" target="wazuh-siem">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="415" y="380" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
         <mxCell id="f-agent-win11" value="Agent 1517/TCP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.4;endArrow=classic;fontSize=10;exitX=1;exitY=0.56;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.464;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="win11" target="wazuh-siem">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
