@@ -50,6 +50,7 @@ sudo systemctl is-active wazuh-indexer wazuh-manager wazuh-dashboard
 ```powershell
 Invoke-WebRequest -Uri https://packages.wazuh.com/production/5.x/windows/wazuh-agent-5.0.0.msi -OutFile $env:tmp\wazuh-agent-5.0.0.msi; msiexec.exe /i $env:tmp\wazuh-agent-5.0.0.msi /q WAZUH_ENROLLMENT_TOKEN='xxxx...' WAZUH_AGENT_NAME='AD-Server' | Out-Null; if ($LASTEXITCODE -ne 0) { Write-Error "The installation failed with exit code $LASTEXITCODE." }
 NET START Wazuh
+Get-Service -Name Wazuh
 ```
 
 ![Dịch vụ Wazuh Agent 5.0.0 hoạt động trên AD-Server](../assets/images/03-wazuh/03-ad-server-agent-running.png)
@@ -59,6 +60,7 @@ NET START Wazuh
 ```powershell
 Invoke-WebRequest -Uri https://packages.wazuh.com/production/5.x/windows/wazuh-agent-5.0.0.msi -OutFile $env:tmp\wazuh-agent-5.0.0.msi; msiexec.exe /i $env:tmp\wazuh-agent-5.0.0.msi /q WAZUH_ENROLLMENT_TOKEN='xxxx...' WAZUH_AGENT_NAME='Win11-Endpoint' | Out-Null; if ($LASTEXITCODE -ne 0) { Write-Error "The installation failed with exit code $LASTEXITCODE." }
 NET START Wazuh
+Get-Service -Name Wazuh
 ```
 
 ![Cài đặt và khởi chạy dịch vụ Wazuh Agent 5.0.0 trên Win11-Endpoint](../assets/images/03-wazuh/03-win11-endpoint-agent-running.png)
@@ -100,14 +102,14 @@ Mặc định mỗi Windows Agent sau khi cài đã tự động thu thập 3 k�
 ![Gán AD-Server và Win11-Endpoint vào nhóm windows-endpoints](../assets/images/03-wazuh/03-wazuh-group-windows-endpoints-agents.png)
 
 3. Kiểm tra trạng thái kết nối và xác nhận đầy đủ luồng log đổ về SIEM:
-   - Vào Menu (☰) → Agents management → Summary: chờ khoảng 1 phút để xác nhận cả hai máy AD-Server và Win11-Endpoint đều hiển thị trạng thái Active.
+   - Vào Menu (☰) → Agents management → Summary: chờ khoảng 1 phút để xác nhận cả hai máy AD-Server và Win11-Endpoint đều hiển thị trạng thái Active và cùng thuộc nhóm default, windows-endpoints.
 
 ![Hai máy Windows AD-Server và Win11-Endpoint hoạt động ở trạng thái Active](../assets/images/03-wazuh/03-wazuh-windows-agents-active.png)
 
-   - Vào Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-system-activity*, bấm dấu + thêm các cột wazuh.agent.name, event.code, process.command_line ở danh sách trường bên trái và lọc thử trên thanh DQL để xác nhận toàn bộ sự kiện Sysmon (1, 3, 10, 11), PowerShell (4104) và Windows Security (4624, 4662, 4688, 4698, 4769) đã hội tụ đầy đủ, sẵn sàng cho giai đoạn kiểm thử và phân tích log ở Phần 4:
+   - Vào Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-system-activity*, bấm dấu + thêm các cột event.code, wazuh.agent.name, wazuh.integration.decoders ở danh sách trường bên trái và có thể lọc thử trên thanh DQL để xác nhận toàn bộ sự kiện Sysmon (1, 3, 10, 11), PowerShell (4104) và Windows Security (4624, 4662, 4672, 4688, 4698, 4769) đã hội tụ đầy đủ, sẵn sàng cho giai đoạn kiểm thử và phân tích log ở Phần 4:
 
 ```text
-event.code : ("1" or "3" or "10" or "11" or "4104" or "4624" or "4662" or "4688" or "4698" or "4769")
+event.code : ("1" or "3" or "10" or "11" or "4104" or "4624" or "4662" or "4672" or "4688" or "4698" or "4769")
 ```
 
 ![Nhật ký Sysmon, PowerShell và Windows Security từ các máy Windows hiển thị trên Explore → Discover](../assets/images/03-wazuh/03-wazuh-windows-events-discover.png)

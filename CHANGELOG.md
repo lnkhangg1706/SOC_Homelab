@@ -13,7 +13,7 @@ Mọi thay đổi đáng chú ý của dự án SOC Home Lab đều được ghi
 - Loại bỏ bộ 7 Custom Sigma Rules tại configs/wazuh/sigma-rules/, Phần E (Bước 8 — Detector tùy chỉnh) trong docs/03-wazuh-siem.md cùng script kiểm tra rule scripts/validate_rules.py và workflow .github/workflows/validate.yml để vận hành thuần Space Standard mặc định.
 
 ### Changed
-- Tinh gọn docs/03-wazuh-siem.md xuống 3 bước cốt lõi (cài đặt Wazuh 5.0.0 All-in-One, cài đặt Agent 5.0.0 cho 2 máy Windows và thu thập tập trung Sysmon, PowerShell, Windows Defender qua 1 nhóm duy nhất windows-endpoints) và đồng bộ lại configs/wazuh/ossec-sanitized.conf cùng configs/pfsense/config-sanitized.xml.
+- Tinh gọn docs/03-wazuh-siem.md xuống 3 bước cốt lõi kèm 8 ảnh chụp thực tế đã đồng bộ mới (cài đặt Wazuh 5.0.0 All-in-One, cài đặt Agent 5.0.0 cho 2 máy Windows và thu thập tập trung Sysmon, PowerShell, Windows Defender qua 1 nhóm duy nhất windows-endpoints), đồng bộ lại configs/wazuh/ossec-sanitized.conf cùng configs/pfsense/config-sanitized.xml.
 - Cập nhật README.md, docs/01-pfsense-network.md, docs/02-ad-windows-endpoint.md và khuôn mẫu test-cases/_template.md tập trung vào quy trình Alert Triage trên Space Standard, truy vấn DQL và phân tích chuyên sâu bản ghi log gốc (Wazuh Common Schema).
 - Đồng bộ kiến trúc Firewall Rules tab LAN trên pfSense sang Wazuh 5.0.0 (mở 1 rule Pass TCP 1517 từ LAN subnets tới Wazuh-SIEM 192.168.100.10 đặt trên rule Block RFC1918).
 
