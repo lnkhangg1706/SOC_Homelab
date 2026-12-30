@@ -1,4 +1,4 @@
-# Bước 03: Triển khai Wazuh 5.0.0 SIEM, ISM Retention, Agents, rsyslog & 7 Sigma Rules
+# Bước 03: Triển khai Wazuh 5.0.0 SIEM, ISM Retention, Agents & rsyslog
 
 ## Mục tiêu
 
@@ -6,7 +6,7 @@
 - Thiết lập chính sách vòng đời dữ liệu OpenSearch ISM tự động xoay vòng và xóa dữ liệu sau 21 ngày cho hệ thống Data Streams wazuh-events-v5-* của Wazuh 5.0.0.
 - Triển khai Wazuh Agent 5.0.0 kết nối qua cổng HTTPS/TCP 1517 trên AD-Server (192.168.10.10) và Win11-Endpoint (192.168.10.20), thu thập đầy đủ Sysmon, PowerShell, Windows Defender, Directory Service (riêng AD-Server), giám sát toàn vẹn tệp tin (FIM) và khóa Registry Run/RunOnce (cả mức hệ thống lẫn từng người dùng) mà không khai báo trùng kênh Security.
 - Tiếp nhận nhật ký tường lửa pfSense (Syslog UDP 514) vào Wazuh-SIEM thông qua dịch vụ rsyslog (chỉ chấp nhận gói tin từ 192.168.100.1) kết hợp Wazuh Agent nội bộ trên máy chủ.
-- Xác minh hoạt động của Vulnerability Detection, CIS Configuration Assessment (SCA) và xây dựng 7 Custom Sigma Rules gắn vào Detector trên Wazuh Dashboard phủ 6 kỹ thuật MITRE ATT&CK mục tiêu.
+- Vận hành bộ luật mặc định (Space Standard) trên Wazuh 5.0.0 và xác minh hoạt động của File Integrity Monitoring (FIM), Vulnerability Detection cùng CIS Configuration Assessment (SCA) trên Wazuh Dashboard.
 - Máy và IP liên quan:
   - Wazuh-SIEM (Ubuntu Server 24.04.5 LTS, 4 vCPU, 8 GB RAM, 60 GB Disk): 192.168.100.10/24, Gateway 192.168.100.1.
   - Host PC (SOC Analyst Console): 192.168.100.2/24 (VMnet1, truy cập Wazuh Dashboard qua https://192.168.100.10).
@@ -183,7 +183,7 @@ Thay vì mở Notepad chỉnh tay tệp ossec.conf trên từng máy Windows, ta
 
 ![Hai máy Windows AD-Server và Win11-Endpoint ở trạng thái Active đúng nhóm đã gán](../assets/images/03-wazuh/03-wazuh-windows-agents-active.png)
 
-   - Vào Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-system-activity*, bấm dấu + thêm các cột wazuh.agent.name, event.code, process.command_line ở danh sách trường bên trái và lọc thử trên thanh DQL để xác nhận đầy đủ các nhóm sự kiện Sysmon (1, 3, 10, 11), PowerShell (4104) và Windows Security (4624, 4688, 4662, 4698, 4769) đều hội tụ về đúng luồng dữ liệu mà Detector giám sát:
+   - Vào Menu (☰) → Explore → Discover, chọn nguồn dữ liệu wazuh-events-v5-system-activity*, bấm dấu + thêm các cột wazuh.agent.name, event.code, process.command_line ở danh sách trường bên trái và lọc thử trên thanh DQL để xác nhận đầy đủ các nhóm sự kiện Sysmon (1, 3, 10, 11), PowerShell (4104) và Windows Security (4624, 4688, 4662, 4698, 4769) đều hội tụ đầy đủ phục vụ truy vấn và phân tích log:
 
 ```text
 event.code : ("1" or "3" or "10" or "11" or "4104" or "4624" or "4662" or "4688" or "4698" or "4769")
@@ -322,51 +322,3 @@ Trong Wazuh 5.0.0, module Vulnerability Detection đã được bật mặc đ�
    - Chọn AD-Server để xem báo cáo CIS Microsoft Windows Server 2022 Benchmark, hoặc Win11-Endpoint để xem báo cáo CIS Microsoft Windows 11 Enterprise Benchmark (tỷ lệ Pass / Fail / Score).
 
 ![Giao diện Configuration Assessment hiển thị kết quả quét CIS Microsoft Windows Server 2022 Benchmark v2.0.0](../assets/images/03-wazuh/03-wazuh-sca-benchmark.png)
-
-## Phần E: Thiết lập 7 Custom Sigma Rules & Security Analytics Detector
-
-Trên Wazuh 5.0.0, các luật phát hiện tùy chỉnh được xây dựng theo chuẩn YAML Sigma ánh xạ trực tiếp vào trường Wazuh Common Schema (WCS) trong phân hệ Ruleset management và gắn vào Detector quét trên luồng dữ liệu wazuh-events-v5-system-activity (nơi hội tụ toàn bộ nhật ký Windows Security, Sysmon và PowerShell).
-
-### Danh mục 7 Luật Sigma trong kho cấu hình
-
-| Tệp cấu hình trong configs/wazuh/sigma-rules/ | MITRE ID | Kỹ thuật phát hiện | Logic WCS, Điều kiện lọc nhiễu & Lưu ý phạm vi |
-|---|---|---|---|
-| [t1059-001-powershell.yml](../configs/wazuh/sigma-rules/t1059-001-powershell.yml) | T1059.001 | PowerShell | Bắt PowerShell ScriptBlock (event.code 4104) hoặc tiến trình powershell.exe/pwsh.exe (Sysmon event.code 1) chứa cờ mã hóa tách khoảng trắng (-e , -ec , -enc , -EncodedCommand ) tránh khớp nhầm -Encoding, kèm từ khóa tải/thực thi ẩn (\|iex, DownloadString). Các lệnh làm rối sâu lọt qua dòng lệnh vẫn được lớp 4104 bổ trợ |
-| [t1105-ingress-tool-transfer.yml](../configs/wazuh/sigma-rules/t1105-ingress-tool-transfer.yml) | T1105 | Ingress Tool Transfer | Kết hợp Sysmon event.code 1 (certutil urlcache, bitsadmin, Start-BitsTransfer, Invoke-WebRequest/iwr, curl), event.code 3 (kết nối mạng từ certutil.exe, mshta.exe) và event.code 11 (tạo tệp tại Public/Temp, tách riêng thư mục người dùng của PowerShell và loại trừ __PSScriptPolicyTest_ để tránh nhiễu nạp module) |
-| [t1003-001-lsass-memory.yml](../configs/wazuh/sigma-rules/t1003-001-lsass-memory.yml) | T1003.001 | LSASS Memory | Bắt Sysmon event.code 10 nhắm đích danh TargetImage lsass.exe kèm danh sách quyền đọc bộ nhớ nhạy cảm (GrantedAccess 0x1010, 0x1410, 0x1438, 0x143a, 0x1fffff, 0x1f0fff, 0x1f1fff) và chỉ loại trừ đúng đường dẫn gốc của Windows Defender MsMpEng.exe |
-| [t1053-005-scheduled-task.yml](../configs/wazuh/sigma-rules/t1053-005-scheduled-task.yml) | T1053.005 | Scheduled Task (Security) | Bắt sự kiện tạo tác vụ lập lịch qua Windows Security event.code 4698 (mức medium), bao phủ cả trường hợp tạo tác vụ trực tiếp qua COM/RPC không gọi tiện ích dòng lệnh |
-| [t1053-005-scheduled-task-sysmon.yml](../configs/wazuh/sigma-rules/t1053-005-scheduled-task-sysmon.yml) | T1053.005 | Scheduled Task (Sysmon) | Bắt trực tiếp tiến trình tạo tác vụ lập lịch qua Sysmon event.code 1 (mức high) khi thực thi schtasks.exe /create hoặc cmdlet PowerShell Register-ScheduledTask / New-ScheduledTaskAction |
-| [t1558-003-kerberoasting.yml](../configs/wazuh/sigma-rules/t1558-003-kerberoasting.yml) | T1558.003 | Kerberoasting | Bắt yêu cầu vé Kerberos TGS cấp thành công (event.code 4769, Failure Code 0x0) trên AD-Server có Ticket Encryption Type dùng RC4 yếu (0x17, 0x18), loại trừ dịch vụ krbtgt và SPN tài khoản máy ($). Không bao phủ biến thể Kerberoasting ép dùng vé AES |
-| [t1003-006-dcsync.yml](../configs/wazuh/sigma-rules/t1003-006-dcsync.yml) | T1003.006 | DCSync | Bắt Security event.code 4662 trên AD-Server truy xuất 1 trong 3 GUID quyền đồng bộ mở rộng AD (1131f6aa-..., 1131f6ad-..., 89e95b76-...), chỉ loại trừ đích danh tài khoản máy Domain Controller (AD-Server$) và SYSTEM để không bỏ lọt hành vi DCSync từ tài khoản máy trạm khác |
-
-### Bước 8: Tạo Integration, Nhập 7 Sigma Rules và Kích hoạt Detector trên Dashboard
-
-1. Tạo Integration tùy chỉnh trong không gian Draft:
-   - Trên Wazuh Dashboard, mở Menu (☰) → Ruleset management → Overview.
-   - Bộ chọn Space chuyển về trạng thái Draft.
-   - Ở tab Integrations, nhấn nút Actions ở bên phải thanh tìm kiếm → chọn Create:
-     - Title: nhập windows-soc (trùng khớp với giá trị logsource.product trong 7 tệp YAML).
-     - Category: chọn System Activity.
-     - Author: nhập SOC Home Lab.
-     - Giữ bật công tắc Enabled → nhấn Create integration ở góc dưới bên phải.
-2. Nhập 7 tệp luật Sigma vào hệ thống:
-   - Vào Menu (☰) → Ruleset management → Rules (trong không gian Draft).
-   - Nhấn Actions → chọn Create, sau đó mở trình soạn thảo YAML.
-   - Chọn Integration: windows-soc, lần lượt mở từng tệp trong thư mục configs/wazuh/sigma-rules/ (t1059-001-powershell.yml, t1105-ingress-tool-transfer.yml, t1003-001-lsass-memory.yml, t1053-005-scheduled-task.yml, t1053-005-scheduled-task-sysmon.yml, t1558-003-kerberoasting.yml, t1003-006-dcsync.yml), sao chép nguyên nội dung YAML dán vào khung soạn thảo và nhấn Save cho đến khi đủ cả 7 luật.
-3. Đưa bộ luật từ Draft lên không gian vận hành Custom:
-   - Quay lại Menu (☰) → Ruleset management → Overview (đang ở Space: Draft).
-   - Nhấn Space actions → chọn Promote to → chọn chuyển Integration windows-soc kèm 7 luật sang không gian Test và xác nhận.
-   - Đổi bộ chọn Space ở góc trên sang Test → nhấn Space actions → chọn Promote to → chuyển tiếp lên không gian Custom và xác nhận.
-   - Đổi bộ chọn Space sang Custom và mở tab Rules để kiểm tra cả 7 luật đã hiện diện đầy đủ ở trạng thái Enabled.
-
-![Danh sách 7 Custom Sigma Rules thuộc Integration windows-soc ở trạng thái Enabled trong không gian Custom](../assets/images/03-wazuh/03-wazuh-sigma-rules-custom.png)
-
-4. Khởi tạo và kích hoạt Detector quét luồng sự kiện:
-   - Mở Menu (☰) → Ruleset management → Detectors → nhấn Create detector:
-     - Name: nhập windows-soc-detector.
-     - Data source / Index pattern: chọn wazuh-events-v5-system-activity.
-     - Space: chọn Custom → Integration: chọn windows-soc.
-     - Tích chọn toàn bộ 7 luật Sigma của dự án và bật trạng thái kích hoạt (Enabled), thiết lập chu kỳ quét 1 phút → nhấn Create.
-   - Kiểm tra danh sách tại Ruleset management → Detectors để xác nhận windows-soc-detector đang ở trạng thái Active (mọi cảnh báo phát hiện khi chạy giả lập tấn công ở Phần 4 sẽ tự động ghi vào luồng wazuh-findings-v5-system-activity và hiển thị trực quan tại Menu (☰) → Threat intelligence → Threat Hunting).
-
-![Detector windows-soc-detector gắn với wazuh-events-v5-system-activity kích hoạt đủ 7 luật phát hiện](../assets/images/03-wazuh/03-wazuh-detector-active.png)

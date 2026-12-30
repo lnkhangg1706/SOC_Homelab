@@ -244,7 +244,7 @@ auditpol /get /category:*
 ![Cập nhật GPO và kiểm tra trạng thái dịch vụ Sysmon64 trên Win11-Endpoint](../assets/images/02-ad-endpoint/02-win11-gpupdate-sysmon-status.png)
 
 2. Trên Win11-Endpoint (và AD-Server), nhấn Win + R → gõ eventvwr.msc để mở Event Viewer và kiểm tra trực quan 3 nguồn nhật ký đã sinh dữ liệu thực tế:
-   - Applications and Services Logs → Microsoft → Windows → Sysmon → Operational: chọn Filter Current Log... và lọc Event ID 1, 10 để xác nhận xuất hiện Event ID 1 (Process Create) và Event ID 10 (Process accessed nhắm vào C:\Windows\system32\lsass.exe từ các tiến trình hệ thống hợp lệ như MsMpEng.exe — nhiễu hệ thống tự nhiên sẽ được lọc loại trừ khi xây dựng luật Sigma t1003-001-lsass-memory.yml ở Phần 3).
+   - Applications and Services Logs → Microsoft → Windows → Sysmon → Operational: chọn Filter Current Log... và lọc Event ID 1, 10 để xác nhận xuất hiện Event ID 1 (Process Create) và Event ID 10 (Process accessed nhắm vào C:\Windows\system32\lsass.exe; lưu ý các tiến trình hệ thống hợp lệ như MsMpEng.exe truy cập lsass.exe là hoạt động nền bình thường cần nhận diện để loại trừ khi phân tích log trên SIEM).
 
 ![Event Viewer ghi nhận Sysmon Event ID 1 và Event ID 10 truy cập lsass.exe](../assets/images/02-ad-endpoint/02-win11-event-sysmon.png)
 

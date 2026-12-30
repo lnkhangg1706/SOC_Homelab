@@ -4,51 +4,43 @@
 
 - MITRE ATT&CK.
 - Mục tiêu.
-- Mô tả hành vi.
+- Mô tả hành vi tấn công.
 - Máy liên quan.
 
-## 2. Kịch bản giả lập (Atomic Red Team) & Kiểm chứng lành tính
+## 2. Kịch bản giả lập (Atomic Red Team)
 
 - Atomic Test GUID / Tên bài test.
-- Executor & Ngữ cảnh thực thi.
-- Máy mục tiêu.
+- Ngữ cảnh thực thi & Máy mục tiêu.
 - Điều kiện tiên quyết.
-- Lệnh thực thi mẫu tấn công (Positive Test).
-- Lệnh thực thi mẫu lành tính đối chứng (Benign Check).
+- Lệnh thực thi giả lập.
 - Dọn dẹp sau kiểm thử (Cleanup).
 
-## 3. Phân tích Telemetry & Detection (Wazuh Common Schema)
+## 3. Tiếp nhận Cảnh báo Mặc định (Alert Triage — Space Standard)
 
-- Nguồn nhật ký & Event Channel.
-- Data Stream trên Wazuh Indexer.
-- Event ID (event.code).
-- Các trường WCS trọng tâm.
-- Truy vấn DQL trên Explore → Discover.
-- Kết quả quan sát thực tế.
+- Kiểm tra cảnh báo sinh tự động trên Threat intelligence → Threat Hunting (wazuh-findings-v5-*).
+- Ghi nhận các cảnh báo liên quan từ bộ luật Standard mặc định (Windows Security, FIM, Registry...) hoặc xác định cần chủ động truy vấn săn tìm trên dữ liệu log gốc.
 
-## 4. Luật Sigma & Cảnh báo (Security Analytics)
+## 4. Truy vấn & Phân tích Log Chuyên sâu (Explore → Discover)
 
-- Tệp cấu hình & Sigma Rule UUID.
-- Integration & Detector.
-- Mức độ nghiêm trọng (Rule Level).
-- Ánh xạ MITRE ATT&CK.
-- Điều kiện kích hoạt & Lọc nhiễu.
-- Kiểm tra cấu trúc tĩnh / Log test.
-- Kết quả phát hiện End-to-End trên Threat Hunting (wazuh-findings-v5-*).
+- Nguồn nhật ký & Data Stream trên Wazuh Indexer (wazuh-events-v5-system-activity*).
+- Mã sự kiện trọng tâm (event.code).
+- Truy vấn DQL thu hẹp phạm vi điều tra.
+- Phân tích chi tiết bằng chứng trong bản ghi log (Wazuh Common Schema):
+  - Chủ thể & Máy bị ảnh hưởng (wazuh.agent.name, user.name).
+  - Chuỗi tiến trình cha → con & Dòng lệnh thực thi (process.parent.executable, process.executable, process.command_line).
+  - Trường dữ liệu đặc thù của kỹ thuật (nội dung ScriptBlock 4104, quyền truy cập bộ nhớ GrantedAccess, mã hóa vé Kerberos 0x17/0x18, GUID quyền đồng bộ AD, tệp tin / kết nối mạng liên quan).
+  - Dấu hiệu phân biệt hành vi tấn công (True Positive) với hoạt động nền hợp lệ của hệ thống (False Positive).
 
-## 5. Ghi chú & Tinh chỉnh
+## 5. Kết luận Điều tra & Đề xuất Phản ứng (SOC L1 Escalation)
 
-- Đánh giá False Positive (kết quả chạy mẫu lành tính).
-- Đánh giá False Negative.
-- Điều kiện loại trừ đang áp dụng.
-- Hướng tinh chỉnh mở rộng.
-- Hạn chế phát hiện của luật hiện tại.
+- Phân loại sự cố (True Positive / Mức độ nghiêm trọng).
+- Tóm tắt biên bản điều tra chuyển giao lên cấp L2 (Ai, Máy nào, Thời điểm, Hành vi chính, Bằng chứng cốt lõi).
+- Hành động ngăn chặn & Khắc phục ban đầu đề xuất.
 
 ## 6. Kết quả kiểm thử
 
 | Hạng mục | Kết quả | Bằng chứng |
 |---|---|---|
-| Atomic Test (Positive) | [CHƯA KIỂM CHỨNG] | |
-| Benign Check (Chống cảnh báo giả) | [CHƯA KIỂM CHỨNG] | |
-| Telemetry (Explore → Discover) | [CHƯA KIỂM CHỨNG] | |
-| Sigma Detector & Threat Hunting Finding | [CHƯA KIỂM CHỨNG] | |
+| Thực thi giả lập Atomic Red Team | [CHƯA KIỂM CHỨNG] | |
+| Kiểm tra cảnh báo mặc định (Threat Hunting) | [CHƯA KIỂM CHỨNG] | |
+| Truy vấn & Phân tích Log gốc (Explore → Discover) | [CHƯA KIỂM CHỨNG] | |
